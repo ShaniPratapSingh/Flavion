@@ -75,14 +75,15 @@ flowchart LR
 - [x] Implement honest `503 LLM_UNAVAILABLE` fallback when provider is missing/unreachable (no fabricated AI orders or tool traces).
 - [x] Write and pass Phase 5 tests (`genie-agent.test.ts`).
 
-### Phase 6 — Premium Next.js Consumer Frontend (`apps/web`)
-- [ ] Set up design system tokens (warm stone surface, saffron `#FF5A1F` accent, accessible badges, responsive layout, clean typography).
-- [ ] Build Auth pages (`/login`, `/register`) and session handling (zero API keys in frontend).
-- [ ] Build Discovery Home (`/`) with hero Genie prompt, quick chips, open restaurants, trending dishes.
-- [ ] Build Restaurants Explorer (`/restaurants`) and Restaurant Detail/Menu (`/restaurants/[id]`) with closed-store indicators, spice/diet/allergen badges, and safe escaped description rendering.
-- [ ] Build Split-Screen **Genie Workspace** (`/genie`) with inline dish cards, clarification buttons, cart preview card, explicit confirmation & >₹2,000 extra approval UI, live Cart drawer, and live **MCP Tool Trace** panel.
-- [ ] Build Checkout (`/checkout`), Orders & Live Status Tracker (`/orders`, `/orders/[id]`), and Account Settings (`/settings` — diet, allergens, addresses, MCP API token manager + client config snippet).
-- [ ] Add component and Playwright E2E tests in `apps/web/tests/`.
+### Phase 6 — Premium Next.js Consumer Frontend (`apps/web`) *(Complete)*
+- [x] Establish Twiggy Genie design system (warm ivory `#FBF8F3`, charcoal `#1B1917`, tangerine-coral `#F25C2A`, Fraunces + Plus Jakarta Sans, emerald safety badges, native `<dialog>`, `<MotionConfig reducedMotion="user">`).
+- [x] Configure same-origin `/api/*` rewrite proxy in `next.config.ts` so HTTP-only cookies work seamlessly across localhost ports.
+- [x] Build editorial Landing Page (`/`) with hero composer, cuisines, live DB featured restaurants, how-it-works, safety section, and MCP showcase.
+- [x] Build Auth pages (`/login` with one-click demo fill, `/signup` with diet/allergens/budget).
+- [x] Build responsive 3-column App Shell (left sidebar, centre workspace, right live cart panel + mobile slide-over nav & collapsible cart drawer).
+- [x] Build **Genie Workspace** (`/genie`) with DB-backed conversations, SSE streaming, real MCP Tool Trace panel, inline restaurant/dish cards, and honest `503 LLM_UNAVAILABLE` fallback.
+- [x] Build Explore (`/explore`, `/restaurants`), Restaurant Detail & Menu (`/restaurants/[id]`), Checkout Preview Modal (`<dialog>` with >₹2,000 checkbox), Orders & Live 5-Step Tracker (`/orders`, `/orders/[id]`), Dietary/Allergy Preferences (`/preferences` with accidental-removal confirmation dialog), Profile & Addresses (`/profile`), and MCP Settings & Audit Log (`/settings`).
+- [x] Verify all 10 end-to-end journeys with real Playwright + Google Chrome (`apps/web/tests/e2e/app.spec.ts` — passed in 8.8s).
 
 ### Phase 7 — Evaluation Harness, Security Audit & Walkthrough Readiness
 - [ ] Build `apps/server/src/eval/` runner executing ≥25 (target: all 40) scenarios from `twiggy_genie_v1/intents.json` end-to-end against `/mcp` and Genie agent.

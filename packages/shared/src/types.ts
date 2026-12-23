@@ -257,3 +257,55 @@ export interface OrderDto {
   updatedAt: string;
   statusEvents: OrderStatusEventDto[];
 }
+
+export interface ToolTraceEvent {
+  toolName: string;
+  args: Record<string, unknown>;
+  status: 'SUCCESS' | 'DENIED' | 'ERROR';
+  summary: string;
+  errorCode?: string;
+  durationMs: number;
+  result?: Record<string, unknown>;
+}
+
+export interface PendingOrderPreviewMemory {
+  confirmationId: string | null;
+  cartVersion: number;
+  restaurantId: string;
+  restaurantName: string;
+  subtotal: number;
+  total: number;
+  requiresHighValueApproval: boolean;
+  highValueApproved: boolean;
+  expiresAt: string | null;
+}
+
+export interface ConversationMemory {
+  selectedRestaurantId: string | null;
+  selectedRestaurantName: string | null;
+  selectedDishId: string | null;
+  selectedDishName: string | null;
+  pendingPreview: PendingOrderPreviewMemory | null;
+  lastOrderId: string | null;
+}
+
+export interface ConversationMessageDto {
+  id: string;
+  role: 'user' | 'assistant' | 'tool';
+  content: string;
+  metadata: {
+    toolCalls?: ToolTraceEvent[];
+    memory?: ConversationMemory;
+    error?: { code: string; message: string };
+  } | null;
+  createdAt: string;
+}
+
+export interface ConversationDto {
+  id: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+  messages?: ConversationMessageDto[];
+  memory?: ConversationMemory;
+}

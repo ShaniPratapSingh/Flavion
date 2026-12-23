@@ -304,3 +304,21 @@ export const listOrdersQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(25),
 });
 
+// =============================================================================
+// Conversation & Genie Agent Schemas
+// =============================================================================
+
+export const createConversationSchema = z
+  .object({
+    title: z.string().trim().min(1).max(120).optional(),
+  })
+  .strict();
+
+export const sendMessageSchema = z
+  .object({
+    content: z.string().trim().min(1).max(4000),
+    stream: z.boolean().optional(),
+  })
+  .strict();
+
+

@@ -43,6 +43,13 @@ const envSchema = z.object({
     .transform((v) => v === 'true')
     .default('true'),
   ORDER_SIMULATOR_STEP_MS: z.coerce.number().int().positive().default(15000),
+  AI_PROVIDER: z.enum(['google', 'gemini', 'openai', 'anthropic', '']).optional(),
+  AI_MODEL: z.string().optional(),
+  AI_API_KEY: z.string().optional(),
+  LLM_PROVIDER: z.enum(['google', 'gemini', 'openai', 'anthropic', '']).optional(),
+  LLM_MODEL: z.string().optional(),
+  LLM_API_KEY: z.string().optional(),
+  MCP_SERVER_URL: z.string().url().optional(),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

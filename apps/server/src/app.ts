@@ -16,6 +16,7 @@ import { AppError } from './errors/app-error.js';
 import { authRoutes } from './routes/auth.routes.js';
 import { cartRoutes } from './routes/cart.routes.js';
 import { catalogRoutes } from './routes/catalog.routes.js';
+import { conversationRoutes } from './routes/conversation.routes.js';
 import { orderRoutes } from './routes/order.routes.js';
 import { profileRoutes } from './routes/profile.routes.js';
 import { mcpRoutes } from './mcp/route.js';
@@ -163,6 +164,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(catalogRoutes);
   await app.register(cartRoutes);
   await app.register(orderRoutes);
+  await app.register(conversationRoutes);
   await app.register(mcpRoutes);
 
   return app;

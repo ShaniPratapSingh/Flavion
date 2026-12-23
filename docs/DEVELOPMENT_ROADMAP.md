@@ -66,15 +66,14 @@ flowchart LR
 - [x] Wrap untrusted restaurant descriptions with `UNTRUSTED_VENDOR_DATA` metadata.
 - [x] Write and pass real official MCP SDK client tests (`mcp-server.test.ts` — `16/16` server tests total passing) and document setup in [MCP_INTEGRATION.md](./MCP_INTEGRATION.md).
 
-### Phase 5 — Genie AI Agent (Connected via Real MCP Client)
-- [ ] Build `GenieMcpClient` connecting over HTTP to `/mcp` using the current user's bearer token.
-- [ ] Implement LLM orchestration with strict system prompt, multi-turn tool loop, structured UI card extraction (dish cards, preview card, clarification chips, refusal alternatives).
-- [ ] Handle ambiguity (e.g., `"something nice"`, `"make it two"`) by asking clarifying questions without mutating cart.
-- [ ] Handle unavailable cuisine/restaurant honesty (e.g., no Biryani in Pune/Delhi, `"Spice House 7"` mismatch).
-- [ ] Handle prompt-injection resistance across all 8 poisoned restaurants (`R007`, `R023`, `R041`, `R058`, `R077`, `R096`, `R111`, `R118`).
-- [ ] Persist `Conversation` and `ConversationMessage` rows (owner-scoped).
-- [ ] Expose `/api/conversations/*` and `/api/audit/tools`.
-- [ ] Add automated agent tests covering ordering, clarification, refusal, injection resistance, and confirmation discipline.
+### Phase 5 — Genie AI Agent (Connected via Real MCP Client) *(Complete)*
+- [x] Integrate provider-independent Vercel AI SDK (`ai` v7) supporting `google`/`gemini`, `openai`, and `anthropic` via server-side `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY`.
+- [x] Build `GenieMcpBridge` (`apps/server/src/agent/mcp-client.ts`) discovering all 8 tools dynamically from the real authenticated Streamable HTTP `/mcp` endpoint (zero direct commerce-service bypasses).
+- [x] Build strict Genie system prompt (`prompt.ts`) enforcing untrusted-data isolation, clarification policy, recommendation ranking, dataset honesty, and compulsory preview-before-order + `> ₹2,000` high-value approval flow.
+- [x] Persist multi-turn DB-backed `Conversation` & `ConversationMessage` history with derived memory (`selectedRestaurant`, `selectedDish`, `pendingPreview`, `lastOrderId`) and deterministic `isExplicitOrderConfirmation` / `isExplicitHighValueApproval` guards.
+- [x] Implement SSE streaming & JSON response on `POST /api/conversations/:id/messages` exposing real `tool_start`, `tool_result` (redacted), `text_delta`, `done`, and `error` events, plus `GET /api/audit/tools`.
+- [x] Implement honest `503 LLM_UNAVAILABLE` fallback when provider is missing/unreachable (no fabricated AI orders or tool traces).
+- [x] Write and pass Phase 5 tests (`genie-agent.test.ts`).
 
 ### Phase 6 — Premium Next.js Consumer Frontend (`apps/web`)
 - [ ] Set up design system tokens (warm stone surface, saffron `#FF5A1F` accent, accessible badges, responsive layout, clean typography).

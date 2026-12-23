@@ -19,7 +19,8 @@
     "db:migrate": "pnpm --filter @twiggy/server db:migrate",
     "db:migrate:dev": "pnpm --filter @twiggy/server db:migrate:dev",
     "db:seed": "pnpm --filter @twiggy/server db:seed",
-    "db:validate": "pnpm --filter @twiggy/server db:validate"
+    "db:validate": "pnpm --filter @twiggy/server db:validate",
+    "eval": "pnpm --filter @twiggy/server eval"
   },
   "devDependencies": {
     "@eslint/js": "^9.22.0",

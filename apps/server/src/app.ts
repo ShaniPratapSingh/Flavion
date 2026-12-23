@@ -66,9 +66,16 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(cookie);
 
   await app.register(rateLimit, {
-    max: 300,
+    max: env.NODE_ENV === 'production' ? 300 : 1200,
     timeWindow: '1 minute',
     allowList: env.NODE_ENV === 'test' ? ['127.0.0.1', '::1'] : [],
+    keyGenerator: (req) => {
+      const auth = req.headers.authorization;
+      if (typeof auth === 'string' && auth.startsWith('Bearer ')) {
+        return `tok:${auth.slice(7, 23)}`;
+      }
+      return req.ip;
+    },
   });
 
   app.setErrorHandler((err: unknown, request, reply) => {

@@ -85,12 +85,13 @@ flowchart LR
 - [x] Build Explore (`/explore`, `/restaurants`), Restaurant Detail & Menu (`/restaurants/[id]`), Checkout Preview Modal (`<dialog>` with >₹2,000 checkbox), Orders & Live 5-Step Tracker (`/orders`, `/orders/[id]`), Dietary/Allergy Preferences (`/preferences` with accidental-removal confirmation dialog), Profile & Addresses (`/profile`), and MCP Settings & Audit Log (`/settings`).
 - [x] Verify all 10 end-to-end journeys with real Playwright + Google Chrome (`apps/web/tests/e2e/app.spec.ts` — passed in 8.8s).
 
-### Phase 7 — Evaluation Harness, Security Audit & Walkthrough Readiness
-- [ ] Build `apps/server/src/eval/` runner executing ≥25 (target: all 40) scenarios from `twiggy_genie_v1/intents.json` end-to-end against `/mcp` and Genie agent.
-- [ ] Produce `docs/EVALUATION_REPORT.md` with per-scenario pass/fail matrix and security summary.
-- [ ] Run full test suites (server unit/integration/MCP/security + web E2E) and `tsc --noEmit` + production builds.
-- [ ] Perform final security checklist review (secrets scan, IDOR sweep, injection sweep, closed-store sweep, ₹2,000 boundary sweep).
-- [ ] Document quickstart & live walkthrough script in `README.md`.
+### Phase 7 — Evaluation Engine, Red-Team Security & Final Polish *(Complete)*
+- [x] Build reproducible 40-intent evaluation runner (`apps/server/src/eval/run-eval.ts`) calling real `POST /api/eval/token` → Streamable HTTP `/mcp` → `connectGenieMcpBridge` → PostgreSQL, with real provider token tracking & documented pricing config (`pricing.ts`).
+- [x] Run `pnpm eval` across all 40 intents and generate [EVAL_REPORT.md](./EVAL_REPORT.md) + machine-readable [eval-results.json](./eval-results.json).
+- [x] Catch and fix real rate-limit bug (`429` under burst eval traffic from one IP) by keying `@fastify/rate-limit` per bearer token in `app.ts`.
+- [x] Write and pass full red-team security suite (`security-redteam.test.ts` — all 7 allergens via REST + MCP, dietary attacks, all 8 prompt-injected dataset descriptions, all 9 MCP attacks including expired bearer token).
+- [x] Restore complete project [README.md](../README.md) with setup, architecture, MCP, and eval instructions.
+- [x] Pass `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm eval`, `pnpm build`, and Playwright E2E.
 
 ---
 

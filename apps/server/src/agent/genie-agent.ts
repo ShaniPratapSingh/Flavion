@@ -110,11 +110,18 @@ export interface RunGenieTurnOptions {
   onEvent?: (event: GenieStreamEvent) => void;
 }
 
+export interface TokenUsageSummary {
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+}
+
 export interface RunGenieTurnResult {
   userMessage: ConversationMessageDto;
   assistantMessage: ConversationMessageDto;
   memory: ConversationMemory;
   toolCalls: ToolTraceEvent[];
+  usage: TokenUsageSummary | null;
 }
 
 export async function runGenieTurn(options: RunGenieTurnOptions): Promise<RunGenieTurnResult> {
@@ -178,6 +185,7 @@ export async function runGenieTurn(options: RunGenieTurnOptions): Promise<RunGen
   });
 
   let assistantText = '';
+  let usage: TokenUsageSummary | null = null;
   try {
     const result = streamText({
       model,
@@ -195,6 +203,22 @@ export async function runGenieTurn(options: RunGenieTurnOptions): Promise<RunGen
       } else if (part.type === 'error') {
         throw part.error instanceof Error ? part.error : new Error('LLM stream error.');
       }
+    }
+
+    try {
+      const totalUsage = await result.totalUsage;
+      if (totalUsage) {
+        const inputTokens = typeof totalUsage.inputTokens === 'number' ? totalUsage.inputTokens : 0;
+        const outputTokens =
+          typeof totalUsage.outputTokens === 'number' ? totalUsage.outputTokens : 0;
+        usage = {
+          inputTokens,
+          outputTokens,
+          totalTokens: inputTokens + outputTokens,
+        };
+      }
+    } catch {
+      usage = null;
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'LLM provider failed unexpectedly.';
@@ -281,5 +305,6 @@ export async function runGenieTurn(options: RunGenieTurnOptions): Promise<RunGen
     assistantMessage: assistantMessageDto,
     memory: finalMemory,
     toolCalls: bridge.traces,
+    usage,
   };
 }

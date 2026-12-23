@@ -36,14 +36,34 @@ export const ALLERGENS = [
 
 export const ORDER_STATUSES = [
   'PLACED',
-  'CONFIRMED',
+  'ACCEPTED',
   'PREPARING',
   'OUT_FOR_DELIVERY',
   'DELIVERED',
   'CANCELLED',
 ] as const;
 
-export const CANCELLABLE_ORDER_STATUSES = ['PLACED', 'CONFIRMED'] as const;
+export const ORDER_PROGRESSION_SEQUENCE = [
+  'PLACED',
+  'ACCEPTED',
+  'PREPARING',
+  'OUT_FOR_DELIVERY',
+  'DELIVERED',
+] as const;
+
+export const CANCELLABLE_ORDER_STATUSES = ['PLACED', 'ACCEPTED'] as const;
+
+export const ALLOWED_ORDER_TRANSITIONS: Record<
+  (typeof ORDER_STATUSES)[number],
+  readonly (typeof ORDER_STATUSES)[number][]
+> = {
+  PLACED: ['ACCEPTED', 'CANCELLED'],
+  ACCEPTED: ['PREPARING', 'CANCELLED'],
+  PREPARING: ['OUT_FOR_DELIVERY'],
+  OUT_FOR_DELIVERY: ['DELIVERED'],
+  DELIVERED: [],
+  CANCELLED: [],
+};
 
 export const HIGH_VALUE_ORDER_THRESHOLD_INR = 2000;
 export const CONFIRMATION_TTL_MINUTES = 5;
@@ -51,6 +71,7 @@ export const CONFIRMATION_TTL_MS = CONFIRMATION_TTL_MINUTES * 60 * 1000;
 export const MAX_ITEM_QUANTITY = 50;
 
 export const DEFAULT_DELIVERY_FEE_INR = 35;
+export const DEFAULT_PLATFORM_FEE_INR = 10;
 export const FREE_DELIVERY_THRESHOLD_INR = 499;
 export const DEFAULT_TAX_RATE = 0.05;
 

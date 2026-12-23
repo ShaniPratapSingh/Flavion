@@ -354,7 +354,8 @@ describe('Phase 2 — Authentication, Eval Token & Commerce API', () => {
     expect(cartA.itemCount).toBe(2);
     expect(cartA.subtotal).toBe(343 * 2);
     expect(cartA.deliveryFee).toBe(0); // >= 499 free delivery
-    expect(cartA.total).toBe(cartA.subtotal + cartA.tax);
+    expect(cartA.platformFee).toBe(10);
+    expect(cartA.total).toBe(cartA.subtotal + cartA.deliveryFee + cartA.platformFee + cartA.tax);
     expect(cartA.eta.isEstimate).toBe(true);
 
     // 2. Cross-user isolation: User B's cart is empty & cannot use User A's address

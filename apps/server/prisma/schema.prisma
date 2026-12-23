@@ -31,7 +31,7 @@ enum VegType {
 
 enum OrderStatus {
   PLACED
-  CONFIRMED
+  ACCEPTED
   PREPARING
   OUT_FOR_DELIVERY
   DELIVERED
@@ -203,6 +203,7 @@ model Cart {
   userId       String   @unique @map("user_id") @db.Uuid
   restaurantId String?  @map("restaurant_id")
   addressId    String?  @map("address_id") @db.Uuid
+  version      Int      @default(0)
   currency     String   @default("INR")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
@@ -240,12 +241,15 @@ model CartItem {
 
 model OrderConfirmation {
   id                        String    @id @default(uuid()) @db.Uuid
-  token                     String    @unique
+  tokenHash                 String    @unique @map("token_hash")
   userId                    String    @map("user_id") @db.Uuid
   cartId                    String    @map("cart_id") @db.Uuid
+  cartVersion               Int       @default(0) @map("cart_version")
   cartHash                  String    @map("cart_hash")
+  subtotal                  Int       @default(0)
   totalAmount               Int       @map("total_amount")
   addressId                 String    @map("address_id") @db.Uuid
+  deliveryAddressSnapshot   Json      @map("delivery_address_snapshot")
   requiresHighValueApproval Boolean   @default(false) @map("requires_high_value_approval")
   highValueApproved         Boolean   @default(false) @map("high_value_approved")
   expiresAt                 DateTime  @map("expires_at")
@@ -272,6 +276,7 @@ model Order {
   status                  OrderStatus @default(PLACED)
   subtotal                Int
   deliveryFee             Int         @map("delivery_fee")
+  platformFee             Int         @default(0) @map("platform_fee")
   tax                     Int
   total                   Int
   etaMinutes              Int         @map("eta_minutes")

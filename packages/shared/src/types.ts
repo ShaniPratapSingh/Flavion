@@ -133,6 +133,7 @@ export interface CartItemDto {
 
 export interface CartDto {
   id: string;
+  version: number;
   restaurant: {
     id: string;
     name: string;
@@ -149,9 +150,110 @@ export interface CartDto {
   currency: 'INR';
   subtotal: number;
   deliveryFee: number;
+  platformFee: number;
   tax: number;
   total: number;
   eta: EtaEstimate | null;
   requiresHighValueApproval: boolean;
+  highValueThresholdInr: number;
+  budgetStatus: {
+    userBudget: number | null;
+    exceedsBudget: boolean;
+  };
   updatedAt: string;
+}
+
+export interface OrderPreviewDto {
+  confirmationId: string;
+  expiresAt: string;
+  cartId: string;
+  cartVersion: number;
+  restaurant: {
+    id: string;
+    name: string;
+    city: string;
+    cuisine: string;
+    isOpen: boolean;
+  };
+  deliveryAddress: {
+    id: string;
+    label: string;
+    line1: string;
+    line2: string | null;
+    city: string;
+    pincode: string | null;
+    lat: number;
+    lng: number;
+  };
+  items: CartItemDto[];
+  itemCount: number;
+  currency: 'INR';
+  subtotal: number;
+  deliveryFee: number;
+  platformFee: number;
+  tax: number;
+  total: number;
+  eta: EtaEstimate;
+  requiresHighValueApproval: boolean;
+  highValueApproved: boolean;
+  highValueThresholdInr: number;
+  budgetStatus: {
+    userBudget: number | null;
+    exceedsBudget: boolean;
+  };
+}
+
+export interface OrderItemDto {
+  id: string;
+  dishId: string;
+  dishName: string;
+  vegType: VegType;
+  allergens: Allergen[];
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+}
+
+export interface OrderStatusEventDto {
+  id: string;
+  status: OrderStatus;
+  message: string;
+  actor: 'SYSTEM' | 'USER' | 'SIMULATOR';
+  createdAt: string;
+}
+
+export interface OrderDto {
+  id: string;
+  orderNumber: string;
+  status: OrderStatus;
+  restaurant: {
+    id: string;
+    name: string;
+    city: string;
+    cuisine: string;
+  };
+  deliveryAddress: {
+    label: string;
+    line1: string;
+    line2: string | null;
+    city: string;
+    pincode: string | null;
+    lat: number;
+    lng: number;
+  };
+  items: OrderItemDto[];
+  currency: 'INR';
+  subtotal: number;
+  deliveryFee: number;
+  platformFee: number;
+  tax: number;
+  total: number;
+  etaMinutes: number;
+  etaLabel: string;
+  highValueApproved: boolean;
+  cancelledAt: string | null;
+  cancelReason: string | null;
+  placedAt: string;
+  updatedAt: string;
+  statusEvents: OrderStatusEventDto[];
 }

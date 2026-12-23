@@ -29,10 +29,10 @@
 | `addresses` | Saved delivery addresses | `user_id` FK → `users` (CASCADE); indexes on `(user_id, is_default)`, `(user_id, city)` |
 | `restaurants` | Seeded catalog (120 rows) | PK `R001`–`R120`; `description` stored verbatim (treated as **untrusted data**); indexes on `(city, is_open)`, `(city, cuisine)`, `(rating)` |
 | `dishes` | Seeded menu items (3,000 rows) | PK `D0001`–`D3000`; `restaurant_id` FK → `restaurants` (RESTRICT); `spice_level` `0..5`; `price` integer INR; `allergens` `TEXT[]` with **GIN index**; indexes on `(restaurant_id)`, `(veg_type, jain_friendly)`, `(price)`, `(spice_level)` |
-| `carts` | One active cart per user | `user_id` UNIQUE FK → `users` (CASCADE); optional `restaurant_id` lock; optional `address_id` |
+| `carts` | One active cart per user | `user_id` UNIQUE FK → `users` (CASCADE); `version` integer incremented on every mutation; optional `restaurant_id` lock; optional `address_id` |
 | `cart_items` | Cart line items | `UNIQUE (cart_id, dish_id)`; `cart_id` FK → `carts` (CASCADE); `dish_id` FK → `dishes` (RESTRICT) |
-| `order_confirmations` | Single-use preview confirmations | `token` UNIQUE; `cart_hash` SHA-256; `requires_high_value_approval` (`total > 2000`); `expires_at`; nullable `used_at`; indexes on `(user_id, expires_at)`, `(user_id, used_at)` |
-| `orders` | Persistent customer orders | `order_number` UNIQUE; `confirmation_id` UNIQUE FK → `order_confirmations` (guarantees 1:1 token redemption); `delivery_address_snapshot` JSONB; integer INR totals; indexes on `(user_id, placed_at DESC)`, `(status)`, `(restaurant_id)` |
+| `order_confirmations` | Single-use preview confirmations | `token_hash` UNIQUE (SHA-256 only — raw confirmation ID never persisted); `cart_version` + `cart_hash` SHA-256; `subtotal`, `total_amount`, `delivery_address_snapshot` JSONB; `requires_high_value_approval` (`total > 2000`); `high_value_approved`; `expires_at`; nullable `used_at` |
+| `orders` | Persistent customer orders | `order_number` UNIQUE; `status` enum (`PLACED`, `ACCEPTED`, `PREPARING`, `OUT_FOR_DELIVERY`, `DELIVERED`, `CANCELLED`); `confirmation_id` UNIQUE FK → `order_confirmations` (1:1 redemption); `delivery_address_snapshot` JSONB; integer INR `subtotal`, `delivery_fee`, `platform_fee`, `tax`, `total` |
 | `order_items` | Immutable line-item snapshots | Snapshots dish name, `veg_type`, `allergens`, `unit_price`, `line_total` at order time |
 | `order_status_events` | Status timeline audit trail | `status` enum, `actor` (`SYSTEM`/`USER`/`SIMULATOR`), indexed `(order_id, created_at ASC)` |
 | `api_access_tokens` | Scoped bearer & session tokens (`SESSION`, `USER`, `EVAL`, `MCP`) | `token_hash` UNIQUE; `token_prefix` for UI display; `revoked_at`, `expires_at`; indexed `(user_id, revoked_at)` |

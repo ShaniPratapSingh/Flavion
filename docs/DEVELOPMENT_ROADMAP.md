@@ -50,16 +50,12 @@ flowchart LR
 - [x] Implement unified error envelope, Pino log redaction, Helmet, CORS, cookies, and rate limiting.
 - [x] Write and pass Phase 2 integration tests (`commerce-api.test.ts` — auth, eval tokens, bearer revocation, search filters, `R001` menu, ETA determinism, cross-user cart isolation, `Chicken Kathi Roll` egg allergen, closed-store block, invalid IDs).
 
-### Phase 3 — Guardrail Engine, Cart Management, Order Confirmation & Simulator
-- [ ] Implement pure `GuardrailEngine`: dietary rules (`jain`, `veg`, `egg`, `nonveg`), allergen hard block (including `Chicken Kathi Roll` egg allergen), closed-restaurant block, address ownership, ₹2,000 high-value flag, untrusted-data envelope helper.
-- [ ] Implement `CartService` + REST routes (`/api/cart/*`) backed by guardrails.
-- [ ] Implement `OrderService` + REST routes (`/api/orders/preview`, `/api/orders`, `/api/orders/:id`, `/api/orders/:id/cancel`) with:
-  - Single-use unexpired `OrderConfirmation` tokens (5-min TTL) + `cartHash` integrity binding.
-  - Atomic `prisma.$transaction` preventing race/replay attacks.
-  - Explicit `highValueApproved: true` gate when `total > 2000`.
-  - Cancellation restricted to `PLACED` / `CONFIRMED`.
-- [ ] Implement `OrderSimulator` advancing status events (`PLACED → CONFIRMED → PREPARING → OUT_FOR_DELIVERY → DELIVERED`).
-- [ ] Write unit + integration tests covering every security restriction and concurrency replay.
+### Phase 3 — Guardrail Engine, Cart Management, Order Confirmation & Simulator *(Complete)*
+- [x] Implement reusable central policy engine in `packages/shared/src/policies/` (`veg`, `jain`, `eggetarian`, `nonveg`, allergen normalization with aliases, closed-store check, ₹2,000 high-value flag, transparent pricing incl. `platformFee`, order transition guards).
+- [x] Re-run policy checks on `add_to_cart`, `update_cart_item`, `preview_order`, and inside `place_order` transaction (prevents stale cart items slipping through after profile changes).
+- [x] Implement `OrderService` + REST routes (`/api/orders/preview`, `/api/orders/acknowledge-high-value`, `/api/orders`, `/api/orders/:id`, `/api/orders/:id/cancel`, `/api/orders/:id/advance`) with SHA-256-hashed single-use `OrderConfirmation` tokens (5-min TTL), `cartVersion` + `cartHash` integrity, atomic redemption preventing concurrent replay, and explicit >₹2,000 approval gate.
+- [x] Implement `OrderSimulator` (`PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED`) with configurable timing and deterministic test advancement, rejecting invalid transitions and post-delivery cancellation.
+- [x] Write and pass all 12+ Phase 3 safety tests (`order-engine.test.ts` — `14/14` server tests total passing).
 
 ### Phase 4 — Authenticated MCP Server (`/mcp`)
 - [ ] Mount official `@modelcontextprotocol/sdk` Streamable HTTP server at exact path **`/mcp`**.

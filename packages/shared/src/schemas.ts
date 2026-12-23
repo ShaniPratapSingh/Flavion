@@ -266,3 +266,41 @@ export const setCartAddressSchema = z
     addressId: uuidSchema,
   })
   .strict();
+
+// =============================================================================
+// Order & Confirmation Schemas
+// =============================================================================
+
+export const previewOrderSchema = z
+  .object({
+    addressId: uuidSchema.optional(),
+    statedAllergens: z.array(z.string().trim().min(1).max(60)).optional(),
+    maxBudget: z.number().int().positive().max(100000).optional(),
+  })
+  .strict();
+
+export const acknowledgeHighValueSchema = z
+  .object({
+    confirmationId: z.string().trim().min(10).max(160),
+    acknowledged: z.literal(true),
+  })
+  .strict();
+
+export const placeOrderSchema = z
+  .object({
+    confirmationId: z.string().trim().min(10).max(160),
+    highValueApproved: z.boolean().optional(),
+  })
+  .strict();
+
+export const cancelOrderSchema = z
+  .object({
+    reason: z.string().trim().min(1).max(300).optional(),
+  })
+  .strict();
+
+export const listOrdersQuerySchema = z.object({
+  status: orderStatusSchema.optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(25),
+});
+

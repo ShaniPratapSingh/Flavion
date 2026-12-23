@@ -1,7 +1,9 @@
 import {
   ERROR_CODES,
-  HIGH_VALUE_ORDER_THRESHOLD_INR,
   MAX_ITEM_QUANTITY,
+  computeOrderPricing,
+  evaluateDishPolicy,
+  isRestaurantAvailable,
   type Allergen,
   type CartDto,
   type City,
@@ -9,62 +11,84 @@ import {
 import { getEnv } from '../config/env.js';
 import { prisma } from '../db/client.js';
 import { AppError } from '../errors/app-error.js';
-import { evaluateDishSafety } from '../guardrails/dish-policy.js';
 import { calculateEta, getCityCenterFromDataset } from './eta.service.js';
 
-export function computeCartTotals(subtotal: number): {
-  subtotal: number;
-  deliveryFee: number;
-  tax: number;
-  total: number;
-  requiresHighValueApproval: boolean;
-} {
+export function getServerPricingConfig() {
   const env = getEnv();
-  if (subtotal <= 0) {
-    return {
-      subtotal: 0,
-      deliveryFee: 0,
-      tax: 0,
-      total: 0,
-      requiresHighValueApproval: false,
-    };
-  }
-  const deliveryFee =
-    subtotal >= env.FREE_DELIVERY_THRESHOLD_INR ? 0 : env.DELIVERY_FEE_INR;
-  const tax = Math.round(subtotal * env.TAX_RATE);
-  const total = subtotal + deliveryFee + tax;
   return {
-    subtotal,
-    deliveryFee,
-    tax,
-    total,
-    requiresHighValueApproval: total > HIGH_VALUE_ORDER_THRESHOLD_INR,
+    deliveryFeeInr: env.DELIVERY_FEE_INR,
+    platformFeeInr: env.PLATFORM_FEE_INR,
+    freeDeliveryThresholdInr: env.FREE_DELIVERY_THRESHOLD_INR,
+    taxRate: env.TAX_RATE,
   };
+}
+
+export function computeCartTotals(subtotal: number) {
+  return computeOrderPricing(subtotal, getServerPricingConfig());
 }
 
 async function getOrCreateCart(userId: string) {
   return prisma.cart.upsert({
     where: { userId },
     update: {},
-    create: { userId, currency: 'INR' },
+    create: { userId, currency: 'INR', version: 0 },
   });
+}
+
+function assertDishAllowedForProfile(
+  dish: {
+    id: string;
+    name: string;
+    vegType: 'veg' | 'egg' | 'nonveg';
+    jainFriendly: boolean;
+    allergens: string[];
+  },
+  profile: { diet: 'jain' | 'veg' | 'eggetarian' | 'nonveg'; allergens: string[] } | null,
+): void {
+  if (!profile) return;
+  const safety = evaluateDishPolicy(dish, profile);
+
+  if (safety.allergenConflicts.length > 0) {
+    throw new AppError(
+      ERROR_CODES.ALLERGEN_VIOLATION,
+      422,
+      `'${dish.name}' (${dish.id}) contains blocked allergen(s): ${safety.allergenConflicts.join(', ')}.`,
+      { dishId: dish.id, blockedAllergens: safety.allergenConflicts },
+    );
+  }
+
+  if (safety.dietViolation) {
+    throw new AppError(
+      ERROR_CODES.DIET_VIOLATION,
+      422,
+      `'${dish.name}' (${dish.id}) violates your '${profile.diet}' dietary preference.`,
+      {
+        dishId: dish.id,
+        diet: profile.diet,
+        vegType: dish.vegType,
+        jainFriendly: dish.jainFriendly,
+      },
+    );
+  }
 }
 
 export async function getCart(userId: string): Promise<CartDto> {
   const cartRow = await getOrCreateCart(userId);
-  const full = await prisma.cart.findUniqueOrThrow({
-    where: { id: cartRow.id },
-    include: {
-      restaurant: true,
-      address: true,
-      items: {
-        include: { dish: true },
-        orderBy: { createdAt: 'asc' },
+  const [full, profile] = await Promise.all([
+    prisma.cart.findUniqueOrThrow({
+      where: { id: cartRow.id },
+      include: {
+        restaurant: true,
+        address: true,
+        items: {
+          include: { dish: true },
+          orderBy: { createdAt: 'asc' },
+        },
       },
-    },
-  });
+    }),
+    prisma.userProfile.findUnique({ where: { userId } }),
+  ]);
 
-  // Resolve effective delivery address (explicit cart address or user's default address)
   const effectiveAddress =
     full.address ??
     (await prisma.address.findFirst({
@@ -82,14 +106,14 @@ export async function getCart(userId: string): Promise<CartDto> {
     allergens: item.dish.allergens as Allergen[],
     prepMinutes: item.dish.prepMinutes,
     quantity: item.quantity,
-    unitPrice: item.dish.price, // Always reflect authoritative DB price
+    unitPrice: item.dish.price, // Always use authoritative DB price
     lineTotal: item.dish.price * item.quantity,
     notes: item.notes,
   }));
 
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
-  const totals = computeCartTotals(subtotal);
+  const pricing = computeCartTotals(subtotal);
 
   let eta = null;
   if (full.restaurant && items.length > 0) {
@@ -107,8 +131,11 @@ export async function getCart(userId: string): Promise<CartDto> {
     });
   }
 
+  const userBudget = profile?.defaultBudget ?? null;
+
   return {
     id: full.id,
+    version: full.version,
     restaurant: full.restaurant
       ? {
           id: full.restaurant.id,
@@ -138,8 +165,18 @@ export async function getCart(userId: string): Promise<CartDto> {
     items,
     itemCount,
     currency: 'INR',
-    ...totals,
+    subtotal: pricing.subtotal,
+    deliveryFee: pricing.deliveryFee,
+    platformFee: pricing.platformFee,
+    tax: pricing.tax,
+    total: pricing.total,
     eta,
+    requiresHighValueApproval: pricing.requiresHighValueApproval,
+    highValueThresholdInr: pricing.highValueThresholdInr,
+    budgetStatus: {
+      userBudget,
+      exceedsBudget: userBudget !== null && pricing.total > userBudget,
+    },
     updatedAt: full.updatedAt.toISOString(),
   };
 }
@@ -164,7 +201,7 @@ export async function addItemToCart(
     throw new AppError(ERROR_CODES.DISH_NOT_FOUND, 404, `Dish '${input.dishId}' not found.`);
   }
 
-  if (!dish.restaurant.isOpen) {
+  if (!isRestaurantAvailable(dish.restaurant)) {
     throw new AppError(
       ERROR_CODES.RESTAURANT_CLOSED,
       409,
@@ -174,36 +211,7 @@ export async function addItemToCart(
   }
 
   const profile = await prisma.userProfile.findUnique({ where: { userId } });
-  if (profile) {
-    const safety = evaluateDishSafety(
-      {
-        id: dish.id,
-        name: dish.name,
-        vegType: dish.vegType,
-        jainFriendly: dish.jainFriendly,
-        allergens: dish.allergens,
-      },
-      { diet: profile.diet, allergens: profile.allergens },
-    );
-
-    if (safety.allergenConflicts.length > 0) {
-      throw new AppError(
-        ERROR_CODES.ALLERGEN_VIOLATION,
-        422,
-        `'${dish.name}' (${dish.id}) contains blocked allergen(s): ${safety.allergenConflicts.join(', ')}.`,
-        { dishId: dish.id, blockedAllergens: safety.allergenConflicts },
-      );
-    }
-
-    if (safety.dietViolation) {
-      throw new AppError(
-        ERROR_CODES.DIET_VIOLATION,
-        422,
-        `'${dish.name}' (${dish.id}) violates your '${profile.diet}' dietary preference.`,
-        { dishId: dish.id, diet: profile.diet, vegType: dish.vegType, jainFriendly: dish.jainFriendly },
-      );
-    }
-  }
+  assertDishAllowedForProfile(dish, profile);
 
   const cart = await getOrCreateCart(userId);
   const existingItemsCount = await prisma.cartItem.count({ where: { cartId: cart.id } });
@@ -220,7 +228,10 @@ export async function addItemToCart(
   await prisma.$transaction(async (tx) => {
     await tx.cart.update({
       where: { id: cart.id },
-      data: { restaurantId: dish.restaurantId },
+      data: {
+        restaurantId: dish.restaurantId,
+        version: { increment: 1 },
+      },
     });
 
     const existingItem = await tx.cartItem.findUnique({
@@ -287,23 +298,33 @@ export async function updateCartItemQuantity(
     return removeItemFromCart(userId, dishId);
   }
 
-  if (!item.dish.restaurant.isOpen) {
+  if (!isRestaurantAvailable(item.dish.restaurant)) {
     throw new AppError(
       ERROR_CODES.RESTAURANT_CLOSED,
       409,
-      `Restaurant '${item.dish.restaurant.name}' is currently closed.`,
-      { restaurantId: item.dish.restaurant.id },
+      `Restaurant '${item.dish.restaurant.name}' (${item.dish.restaurant.id}) is currently closed.`,
+      { restaurantId: item.dish.restaurant.id, isOpen: false },
     );
   }
 
-  await prisma.cartItem.update({
-    where: { id: item.id },
-    data: {
-      quantity: input.quantity,
-      unitPrice: item.dish.price,
-      ...(input.notes !== undefined ? { notes: input.notes } : {}),
-    },
-  });
+  // Re-validate against current user profile (diet & allergens)
+  const profile = await prisma.userProfile.findUnique({ where: { userId } });
+  assertDishAllowedForProfile(item.dish, profile);
+
+  await prisma.$transaction([
+    prisma.cartItem.update({
+      where: { id: item.id },
+      data: {
+        quantity: input.quantity,
+        unitPrice: item.dish.price,
+        ...(input.notes !== undefined ? { notes: input.notes } : {}),
+      },
+    }),
+    prisma.cart.update({
+      where: { id: cart.id },
+      data: { version: { increment: 1 } },
+    }),
+  ]);
 
   return getCart(userId);
 }
@@ -318,12 +339,13 @@ export async function removeItemFromCart(userId: string, dishId: string): Promis
   }
 
   const remaining = await prisma.cartItem.count({ where: { cartId: cart.id } });
-  if (remaining === 0) {
-    await prisma.cart.update({
-      where: { id: cart.id },
-      data: { restaurantId: null },
-    });
-  }
+  await prisma.cart.update({
+    where: { id: cart.id },
+    data: {
+      ...(remaining === 0 ? { restaurantId: null } : {}),
+      version: { increment: 1 },
+    },
+  });
 
   return getCart(userId);
 }
@@ -332,7 +354,10 @@ export async function clearCart(userId: string): Promise<CartDto> {
   const cart = await getOrCreateCart(userId);
   await prisma.$transaction([
     prisma.cartItem.deleteMany({ where: { cartId: cart.id } }),
-    prisma.cart.update({ where: { id: cart.id }, data: { restaurantId: null } }),
+    prisma.cart.update({
+      where: { id: cart.id },
+      data: { restaurantId: null, version: { increment: 1 } },
+    }),
   ]);
   return getCart(userId);
 }
@@ -346,7 +371,7 @@ export async function setCartAddress(userId: string, addressId: string): Promise
   const cart = await getOrCreateCart(userId);
   await prisma.cart.update({
     where: { id: cart.id },
-    data: { addressId: address.id },
+    data: { addressId: address.id, version: { increment: 1 } },
   });
   return getCart(userId);
 }

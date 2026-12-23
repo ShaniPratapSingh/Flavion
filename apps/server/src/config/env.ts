@@ -1,10 +1,12 @@
 import 'dotenv/config';
 import { z } from 'zod';
 import {
+  CONFIRMATION_TTL_MINUTES,
   DEFAULT_DELIVERY_FEE_INR,
   DEFAULT_ETA_AVG_SPEED_KMH,
   DEFAULT_ETA_PICKUP_BUFFER_MIN,
   DEFAULT_ETA_ROAD_FACTOR,
+  DEFAULT_PLATFORM_FEE_INR,
   DEFAULT_TAX_RATE,
   FREE_DELIVERY_THRESHOLD_INR,
 } from '@twiggy/shared';
@@ -28,12 +30,14 @@ const envSchema = z.object({
   ETA_AVG_SPEED_KMH: z.coerce.number().positive().default(DEFAULT_ETA_AVG_SPEED_KMH),
   ETA_PICKUP_BUFFER_MIN: z.coerce.number().int().nonnegative().default(DEFAULT_ETA_PICKUP_BUFFER_MIN),
   DELIVERY_FEE_INR: z.coerce.number().int().nonnegative().default(DEFAULT_DELIVERY_FEE_INR),
+  PLATFORM_FEE_INR: z.coerce.number().int().nonnegative().default(DEFAULT_PLATFORM_FEE_INR),
   FREE_DELIVERY_THRESHOLD_INR: z.coerce
     .number()
     .int()
     .nonnegative()
     .default(FREE_DELIVERY_THRESHOLD_INR),
   TAX_RATE: z.coerce.number().min(0).max(0.5).default(DEFAULT_TAX_RATE),
+  CONFIRMATION_TTL_MINUTES: z.coerce.number().int().positive().default(CONFIRMATION_TTL_MINUTES),
   ORDER_SIMULATOR_ENABLED: z
     .string()
     .transform((v) => v === 'true')

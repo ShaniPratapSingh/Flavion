@@ -1,0 +1,25 @@
+@import 'tailwindcss';
+
+:root {
+  --surface: #faf8f5;
+  --surface-elevated: #ffffff;
+  --ink: #1c1917;
+  --ink-muted: #57534e;
+  --border: #e7e2da;
+  --brand: #ff5a1f;
+  --brand-hover: #e04a14;
+  --brand-soft: #fff1eb;
+  --safe: #15803d;
+}
+
+body {
+  background-color: var(--surface);
+  color: var(--ink);
+  font-family:
+    'Inter',
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}

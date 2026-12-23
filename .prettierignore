@@ -1,0 +1,8 @@
+node_modules
+dist
+.next
+coverage
+pnpm-lock.yaml
+twiggy_genie_v1
+apps/server/data
+apps/server/prisma/migrations

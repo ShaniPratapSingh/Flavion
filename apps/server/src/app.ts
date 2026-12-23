@@ -18,6 +18,7 @@ import { cartRoutes } from './routes/cart.routes.js';
 import { catalogRoutes } from './routes/catalog.routes.js';
 import { orderRoutes } from './routes/order.routes.js';
 import { profileRoutes } from './routes/profile.routes.js';
+import { mcpRoutes } from './mcp/route.js';
 
 export async function buildApp(): Promise<FastifyInstance> {
   const env = getEnv();
@@ -50,6 +51,15 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(cors, {
     origin: env.FRONTEND_ORIGIN.split(',').map((o) => o.trim()),
     credentials: true,
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'Accept',
+      'Mcp-Session-Id',
+      'MCP-Protocol-Version',
+      'x-eval-key',
+    ],
+    exposedHeaders: ['Mcp-Session-Id'],
   });
 
   await app.register(cookie);
@@ -153,6 +163,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(catalogRoutes);
   await app.register(cartRoutes);
   await app.register(orderRoutes);
+  await app.register(mcpRoutes);
 
   return app;
 }

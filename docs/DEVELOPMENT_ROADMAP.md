@@ -57,13 +57,14 @@ flowchart LR
 - [x] Implement `OrderSimulator` (`PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED`) with configurable timing and deterministic test advancement, rejecting invalid transitions and post-delivery cancellation.
 - [x] Write and pass all 12+ Phase 3 safety tests (`order-engine.test.ts` — `14/14` server tests total passing).
 
-### Phase 4 — Authenticated MCP Server (`/mcp`)
-- [ ] Mount official `@modelcontextprotocol/sdk` Streamable HTTP server at exact path **`/mcp`**.
-- [ ] Enforce mandatory bearer authentication (`401` on missing/invalid/revoked/expired token) before MCP dispatch.
-- [ ] Register all 16 MCP tools delegating directly to Phase 2–3 domain services (`get_user_profile`, `update_user_preferences`, `search_restaurants`, `get_menu`, `search_dishes`, `get_cart`, `add_to_cart`, `update_cart_item`, `remove_from_cart`, `clear_cart`, `set_delivery_address`, `preview_order`, `place_order`, `list_orders`, `get_order`, `cancel_order`).
-- [ ] Wrap untrusted restaurant descriptions with `UNTRUSTED_VENDOR_DATA` metadata.
-- [ ] Record every tool call in `ToolExecutionLog`.
-- [ ] Write automated external-style MCP client tests (auth failures, R001/D0001 flow, closed store, allergens, ₹2,000 gate, confirmation replay, user isolation).
+### Phase 4 — Authenticated MCP Server (`/mcp`) *(Complete)*
+- [x] Mount official `@modelcontextprotocol/sdk` (`v1.32.3`) stateless Streamable HTTP transport at exact path **`/mcp`**.
+- [x] Enforce mandatory `Authorization: Bearer <token>` authentication (`401` JSON-RPC error on missing/invalid/revoked/expired token) before MCP dispatch.
+- [x] Register **exact 8 required MCP tools** delegating directly to real PostgreSQL domain services (`search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`) with structured JSON outputs and Zod schemas.
+- [x] Enforce high-value `> ₹2,000` preview gate returning `confirmation_id: null` until explicitly called with `high_value_acknowledged: true`.
+- [x] Persist sanitized `ToolExecutionLog` entries (`channel = 'MCP'`, secrets/confirmation IDs redacted).
+- [x] Wrap untrusted restaurant descriptions with `UNTRUSTED_VENDOR_DATA` metadata.
+- [x] Write and pass real official MCP SDK client tests (`mcp-server.test.ts` — `16/16` server tests total passing) and document setup in [MCP_INTEGRATION.md](./MCP_INTEGRATION.md).
 
 ### Phase 5 — Genie AI Agent (Connected via Real MCP Client)
 - [ ] Build `GenieMcpClient` connecting over HTTP to `/mcp` using the current user's bearer token.

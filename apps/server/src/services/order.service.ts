@@ -198,6 +198,7 @@ export async function previewOrder(
     addressId?: string;
     statedAllergens?: string[];
     maxBudget?: number;
+    highValueAcknowledged?: boolean;
   },
 ): Promise<OrderPreviewDto> {
   const env = getEnv();
@@ -328,6 +329,9 @@ export async function previewOrder(
   const tokenHash = hashConfirmationToken(rawConfirmationId);
   const expiresAt = new Date(Date.now() + env.CONFIRMATION_TTL_MINUTES * 60 * 1000);
 
+  const highValueApproved =
+    pricing.requiresHighValueApproval && input?.highValueAcknowledged === true;
+
   await prisma.orderConfirmation.create({
     data: {
       tokenHash,
@@ -340,7 +344,7 @@ export async function previewOrder(
       addressId: deliveryAddress.id,
       deliveryAddressSnapshot: addressSnapshot as unknown as Prisma.InputJsonValue,
       requiresHighValueApproval: pricing.requiresHighValueApproval,
-      highValueApproved: false,
+      highValueApproved,
       expiresAt,
     },
   });
@@ -370,7 +374,7 @@ export async function previewOrder(
     total: pricing.total,
     eta,
     requiresHighValueApproval: pricing.requiresHighValueApproval,
-    highValueApproved: false,
+    highValueApproved,
     highValueThresholdInr: pricing.highValueThresholdInr,
     budgetStatus: {
       userBudget,

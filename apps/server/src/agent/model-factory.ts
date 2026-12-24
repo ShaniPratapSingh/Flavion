@@ -23,7 +23,7 @@ export function resolveAiConfig(): ResolvedAiConfig | null {
   if (rawProvider === 'google' || rawProvider === 'gemini') {
     return {
       provider: 'google',
-      model: (env.AI_MODEL || env.LLM_MODEL || 'gemini-2.5-flash').trim(),
+      model: (env.AI_MODEL || env.LLM_MODEL || 'gemini-3.5-flash-lite').trim(),
       apiKey,
     };
   }

@@ -93,6 +93,13 @@ flowchart LR
 - [x] Restore complete project [README.md](../README.md) with setup, architecture, MCP, and eval instructions.
 - [x] Pass `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm eval`, `pnpm build`, and Playwright E2E.
 
+### Phase 8 — Release Engineering & Final Challenge Preparation *(Complete)*
+- [x] Full repository hygiene & secret scan (zero hardcoded secrets, zero frontend API keys, zero dead placeholders).
+- [x] Added [LICENSE](../LICENSE) (MIT), production Dockerfiles (`apps/server/Dockerfile`, `apps/web/Dockerfile`), and [DEPLOYMENT.md](./DEPLOYMENT.md).
+- [x] Captured real UI screenshots into `docs/screenshots/` via Playwright + Google Chrome.
+- [x] Completed exceptional [README.md](../README.md) (all 20 sections) and [WALKTHROUGH.md](./WALKTHROUGH.md) (all 9 Q&As citing real `429` eval finding & per-token rate-limit fix).
+- [x] Final release verification across `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm eval`, and `pnpm build`.
+
 ---
 
 ## Key Open Decisions to Confirm Before Phase 1

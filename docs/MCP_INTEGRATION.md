@@ -114,3 +114,10 @@ It verifies:
 - Full `preview_order` → `place_order` → replay rejection → `track_order` → `cancel_order` flow.
 - High-value `> ₹2,000` gate returning `confirmation_id: null` until explicitly acknowledged.
 - `ToolExecutionLog` persistence.
+
+---
+
+## 5. Final Release Audit Verification Status (`2026-12-24`)
+
+- **Automated official SDK client verification:** **PASS** — `@modelcontextprotocol/sdk` v1.32.3 `Client` + `StreamableHTTPClientTransport` verified against live `/mcp` in `apps/server/tests/mcp-server.test.ts` (all 8 tools, auth `401` rejections, schema validation, real DB data, cross-user isolation, confirmation replay/expiry/high-value gates) AND in the 40-intent live Gemini evaluation (`docs/eval-results.json`).
+- **Interactive MCP Inspector GUI:** Documented above (`npx @modelcontextprotocol/inspector`), **not manually clicked in GUI** during this automated audit run (marked accurately as `NOT VERIFIED` for manual GUI click-through in [RELEASE_AUDIT.md](../RELEASE_AUDIT.md); protocol & SDK client interoperability are verified `PASS`).

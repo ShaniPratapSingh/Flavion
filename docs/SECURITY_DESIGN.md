@@ -1,7 +1,18 @@
 # Twiggy Genie — Security & Guardrail Design
 
-> **Phase:** 0 (Security Specification — no implementation yet)  
+> **Status:** Implemented & Red-Team Audited (Final Release Audit — 2026-12-24)  
 > **Core Principle:** *LLM output is untrusted suggestions; deterministic server-side code is the sole authority for safety, authorization, and commerce state transitions.*
+
+---
+
+> [!IMPORTANT]
+> Shipped refinements verified during the Final Release Audit:
+> - `OrderConfirmation` stores only SHA-256 **`token_hash`** (never raw tokens), plus `cart_version`, `cart_hash`, `subtotal`, `total_amount`, and `delivery_address_snapshot`.
+> - Dietary enum includes **`eggetarian`** (`jain | veg | eggetarian | nonveg`).
+> - Cancellation is allowed only in **`PLACED`** and **`ACCEPTED`** states.
+> - `@fastify/rate-limit` keys authenticated traffic on `tok:<sha256(bearerToken).slice(0,16)>` (never retaining raw token prefixes in memory).
+> - Automated red-team verification lives in `apps/server/tests/security-redteam.test.ts` and `apps/server/tests/order-engine.test.ts` (all **24/24** server tests passing).
+> - **Pre-submission reminder:** Any API keys or `JWT_SECRET` pasted into chat during local setup must be rotated before public deployment.
 
 ---
 

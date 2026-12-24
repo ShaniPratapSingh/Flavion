@@ -66,3 +66,7 @@ export function getEnv(): AppEnv {
   }
   return cachedEnv;
 }
+
+export function resetEnvCacheForTest(): void {
+  cachedEnv = null;
+}

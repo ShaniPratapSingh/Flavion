@@ -4,6 +4,7 @@ import { PrismaClient } from '@prisma/client';
 import { simulateReadableStream } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { buildApp } from '../src/app.js';
+import { resetEnvCacheForTest } from '../src/config/env.js';
 import { createConversation, runGenieTurn, type GenieStreamEvent } from '../src/agent/genie-agent.js';
 import { connectGenieMcpBridge } from '../src/agent/mcp-client.js';
 import {
@@ -171,19 +172,30 @@ describe('Phase 5 — Genie AI Agent, MCP Client Bridge & Conversation Safety', 
     });
     expect(stealGet.status).toBe(404);
 
-    // When AI_API_KEY is unset, returns honest 503 LLM_UNAVAILABLE
-    const msgRes = await fetch(`${apiBaseUrl}/api/conversations/${conversation.id}/messages`, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        authorization: `Bearer ${userA.token}`,
-      },
-      body: JSON.stringify({ content: 'Find something spicy under 300' }),
-    });
-    expect(msgRes.status).toBe(503);
-    const errBody = (await msgRes.json()) as { error: { code: string; message: string } };
-    expect(errBody.error.code).toBe('LLM_UNAVAILABLE');
-    expect(errBody.error.message).toContain('manual');
+    // Temporarily clear AI API keys so test is hermetic whether or not developer has live key in .env
+    const prevAiKey = process.env.AI_API_KEY;
+    const prevLlmKey = process.env.LLM_API_KEY;
+    process.env.AI_API_KEY = '';
+    process.env.LLM_API_KEY = '';
+    resetEnvCacheForTest();
+    try {
+      const msgRes = await fetch(`${apiBaseUrl}/api/conversations/${conversation.id}/messages`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          authorization: `Bearer ${userA.token}`,
+        },
+        body: JSON.stringify({ content: 'Find something spicy under 300' }),
+      });
+      expect(msgRes.status).toBe(503);
+      const errBody = (await msgRes.json()) as { error: { code: string; message: string } };
+      expect(errBody.error.code).toBe('LLM_UNAVAILABLE');
+      expect(errBody.error.message).toContain('manual');
+    } finally {
+      process.env.AI_API_KEY = prevAiKey;
+      process.env.LLM_API_KEY = prevLlmKey;
+      resetEnvCacheForTest();
+    }
 
     // Audit endpoint returns only caller's own logs
     const auditB = await fetch(`${apiBaseUrl}/api/audit/tools`, {

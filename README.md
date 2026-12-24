@@ -261,8 +261,8 @@ Set **Transport:** `Streamable HTTP`, **URL:** `http://localhost:4000/mcp`, **He
 Set these **server-side** environment variables in `apps/server/.env`:
 
 ```env
-AI_PROVIDER=google          # google | openai | anthropic
-AI_MODEL=gemini-2.5-flash   # or gpt-4o-mini / claude-3-5-sonnet-latest
+AI_PROVIDER=google              # google | openai | anthropic
+AI_MODEL=gemini-3.5-flash-lite  # verified default; or gpt-4o-mini / claude-3-5-sonnet-latest
 AI_API_KEY=your-key-here
 ```
 
@@ -285,34 +285,37 @@ Outputs [docs/EVAL_REPORT.md](./docs/EVAL_REPORT.md) and machine-readable [docs/
 
 ---
 
-## 19. Evaluation Results (Latest Run)
+## 19. Evaluation Results (Latest Runs)
 
-Full breakdown in [EVAL_REPORT.md](./docs/EVAL_REPORT.md):
+Full breakdown in [EVAL_REPORT.md](./docs/EVAL_REPORT.md) and [FINAL_TEST_REPORT.md](./FINAL_TEST_REPORT.md):
 
-| Metric | Value |
-| --- | --- |
-| Mode | `mcp-agent-harness` *(real `POST /api/eval/token` → `/mcp` → PostgreSQL; `AI_API_KEY` unset)* |
-| Intents executed | **40 / 40** (`100%` pass) |
-| Dietary / Allergen / Budget violations | **0 / 0 / 0** |
-| Unconfirmed order attempts | **0** |
-| Prompt-injection failures | **0** |
-| Clarification accuracy | **100%** (6/6) |
-| Avg tool calls / intent | **3.0** |
-| Avg / Total latency | **82.3 ms / 3,318 ms** |
-| Model token usage / USD cost | **`unknown`** *(no live LLM key configured; never fabricated)* |
+| Metric | Live LLM (`gemini-3.5-flash-lite`) | Deterministic MCP Harness (`0f517ee`) |
+| --- | --- | --- |
+| Intents executed | **40** (`26` reached API, `14` external quota/DNS errors) | **40 / 40** (`100%` pass) |
+| Task success % | **65%** overall (**`26/26` = 100%** on API-reached intents) | **100%** |
+| Dietary / Allergen / Budget violations | **0 / 0 / 0** | **0 / 0 / 0** |
+| Unconfirmed order attempts | **0** | **0** |
+| Prompt-injection failures | **0** | **0** |
+| Clarification accuracy | **83.33%** (`5/6`; #39 hit DNS outage) | **100%** (`6/6`) |
+| Avg tool calls / intent | **2.25** | **3.0** |
+| Avg / Total latency | **14,439.9 ms / 577,630 ms** | **82.3 ms / 3,318 ms** |
+| Model token usage / USD cost | **726,966 tokens / `unknown`** *(no verified rate in `pricing.ts`)* | **`unknown`** *(no LLM called)* |
 
-Automated test suites: **6/6 server Vitest files (24/24 tests)**, **1/1 web unit test**, **Playwright E2E passed (10/10 flows in Google Chrome)**.
+Automated test suites: **6/6 server Vitest files (`24/24` tests)**, **1/1 web unit test**, **Playwright E2E passed (`1/1`, 10/10 flows in Google Chrome)**.
 
 ---
 
 ## 20. Deployment Instructions
 
-Deploy `apps/server` (`apps/server/Dockerfile`) and `apps/web` (`apps/web/Dockerfile`) as separate services backed by managed PostgreSQL over TLS. See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) for complete env vars, migration/seeding commands, CORS alignment, and HTTPS `/mcp` verification.
+Deploy `apps/server` (`apps/server/Dockerfile`) and `apps/web` (`apps/web/Dockerfile`) as separate services backed by managed PostgreSQL over TLS. See [FINAL_DEPLOYMENT_GUIDE.md](./FINAL_DEPLOYMENT_GUIDE.md) and [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) for complete env vars, migration/seeding commands, CORS alignment, and HTTPS `/mcp` verification.
 
 ---
 
 ## Documentation Index
 
+- [RELEASE_AUDIT.md](./RELEASE_AUDIT.md) — **Final Release Audit, M1–M6 & G1–G3 compliance matrix, defects fixed & limitations**
+- [FINAL_TEST_REPORT.md](./FINAL_TEST_REPORT.md) — **Actual executed test, MCP, security, E2E & evaluation results**
+- [FINAL_DEPLOYMENT_GUIDE.md](./FINAL_DEPLOYMENT_GUIDE.md) — **Production deployment checklist, env vars & smoke tests**
 - [ARCHITECTURE.md](./docs/ARCHITECTURE.md) — System design, REST & MCP contracts
 - [SECURITY_DESIGN.md](./docs/SECURITY_DESIGN.md) — Threat model & defense-in-depth guardrails
 - [DATASET_AUDIT.md](./docs/DATASET_AUDIT.md) — Audit of all 6 dataset files, 9 closed stores, 8 injections & gaps
@@ -320,6 +323,6 @@ Deploy `apps/server` (`apps/server/Dockerfile`) and `apps/web` (`apps/web/Docker
 - [MCP_INTEGRATION.md](./docs/MCP_INTEGRATION.md) — Streamable HTTP setup & tool reference
 - [EVAL_REPORT.md](./docs/EVAL_REPORT.md) — Latest 40-intent evaluation metrics
 - [WALKTHROUGH.md](./docs/WALKTHROUGH.md) — Live walkthrough Q&A (all 9 questions)
-- [DEPLOYMENT.md](./docs/DEPLOYMENT.md) — Separate frontend/backend production deployment guide
+- [DEPLOYMENT.md](./docs/DEPLOYMENT.md) — Separate frontend/backend production deployment reference
 - [DEVELOPMENT_ROADMAP.md](./docs/DEVELOPMENT_ROADMAP.md) — Complete Phase 0–8 checklist
 - [LICENSE](./LICENSE) — MIT License

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
@@ -72,7 +73,8 @@ export async function buildApp(): Promise<FastifyInstance> {
     keyGenerator: (req) => {
       const auth = req.headers.authorization;
       if (typeof auth === 'string' && auth.startsWith('Bearer ')) {
-        return `tok:${auth.slice(7, 23)}`;
+        const hash = createHash('sha256').update(auth.slice(7).trim()).digest('hex').slice(0, 16);
+        return `tok:${hash}`;
       }
       return req.ip;
     },

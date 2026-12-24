@@ -1,7 +1,12 @@
 # Twiggy Genie — Technical Architecture Blueprint
 
-> **Phase:** 0 (Design Blueprint — no implementation yet)  
-> **Stack:** TypeScript Monorepo (`npm` workspaces) · Next.js App Router · Fastify · Prisma + PostgreSQL · Official MCP TypeScript SDK (`StreamableHTTP`) · Zod
+> **Status:** Implemented & Audited (Final Release Audit — 2026-12-24)  
+> **Stack:** TypeScript Monorepo (`pnpm` workspaces, `pnpm@10.16.1`) · Next.js 15 App Router · Fastify 5 · Prisma 6 + PostgreSQL · Official MCP TypeScript SDK v1.32.3 (`StreamableHTTP`) · Vercel AI SDK v7 · Zod
+
+---
+
+> [!NOTE]
+> The Phase 0 blueprint below is preserved for traceability. Key shipped refinements compared to the initial draft: workspace manager is **`pnpm@10.16.1`**; dietary enum includes **`eggetarian`** (`jain | veg | eggetarian | nonveg`); order lifecycle uses **`PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED`** (cancelled in `PLACED`/`ACCEPTED`); confirmations store only **SHA-256 `token_hash`** + `cart_version` + `cart_hash` + `platform_fee`; `/mcp` exposes **exactly 8 required tools** (`search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`); rate limiting keys on a **SHA-256 hash of the bearer token** (fallback to `req.ip`). See [RELEASE_AUDIT.md](../RELEASE_AUDIT.md) for the complete audited matrix.
 
 ---
 

@@ -1,7 +1,10 @@
 # Twiggy Genie — Dataset Audit (`twiggy_genie_v1`)
 
-> **Status:** Complete (read-only audit; original files preserved unmodified under `twiggy_genie_v1/`).  
+> **Status:** Complete & Re-verified in Final Release Audit (`2026-12-24` — `pnpm db:validate` passed, `0` modifications to `twiggy_genie_v1/`).  
 > **Dataset Source Files:** `restaurants.json`, `restaurants.csv`, `dishes.json`, `dishes.csv`, `intents.json`, `README.md`.
+
+> [!NOTE]
+> Live PostgreSQL audit confirmed: `restaurants = 120` (`open = 111`, `closed = 9`), `dishes = 3,000` (`jain_friendly = 768`), `Mumbai Desserts ≤ ₹150 without tree_nut = 0`, `Pune Chinese without soy = 0`, `Pune dishes matching '%biryani%' = 0`.
 
 ---
 

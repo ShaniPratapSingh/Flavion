@@ -33,11 +33,16 @@ test.describe('Phase 6 — Twiggy Genie Full End-to-End Frontend Flows', () => {
     await page.getByRole('button', { name: 'Sign in' }).click();
     await page.waitForURL('**/genie');
 
-    // 3. Genie conversation UI (honest fallback notice when LLM key is unset)
+    // 3. Genie conversation UI (works both with live LLM reply + MCP trace OR fallback alert)
     await expect(page.getByText(/What are you craving/i)).toBeVisible();
     await page.getByLabel('Message Twiggy Genie').fill('Find something spicy under ₹300');
     await page.getByRole('button', { name: 'Send message' }).click();
-    await expect(page.getByRole('alert')).toBeVisible({ timeout: 10000 });
+    await expect(
+      page
+        .getByText(/verified MCP tool call/i)
+        .or(page.getByText(/Genie AI Provider Unavailable/i))
+        .first(),
+    ).toBeVisible({ timeout: 25000 });
 
     // 4. Navigation -> Explore & restaurant search
     await page.getByRole('link', { name: 'Explore' }).click();

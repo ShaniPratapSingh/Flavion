@@ -80,7 +80,11 @@ Root cause: `@fastify/rate-limit` was keyed strictly by **client IP** with a `30
 
 ### 8. What was changed to resolve it?
 
-In `apps/server/src/app.ts`, we updated `@fastify/rate-limit` to use a **per-bearer-token `keyGenerator`** (`tok:${bearerPrefix}`) when `Authorization: Bearer ...` is present (falling back to `req.ip` for unauthenticated traffic) and set dev ceiling to `1200/min` (`300/min` in production). After the fix, re-running `pnpm eval` completed **all 40/40 intents in 3.3s with 0 failures and 0 violations**.
+In `apps/server/src/app.ts`, we updated `@fastify/rate-limit` to use a **per-bearer-token `keyGenerator`** (now upgraded in the Final Release Audit to hash the bearer token with SHA-256: ``tok:${sha256(token).slice(0, 16)}`` so no raw token characters sit in rate-limit memory, falling back to `req.ip` for unauthenticated traffic) and set the dev ceiling to `1200/min` (`300/min` in production). After the fix, the deterministic 40-intent MCP run completed **40/40 intents in 3.3s with 0 failures and 0 violations**.
+
+In the Final Release Audit's **live Gemini run** (`gemini-3.5-flash-lite`, `726,966` actual provider tokens), **26/26 intents that reached Gemini passed with 0 safety violations**, while **14 intents failed solely due to external API/network issues** (`5` free-tier TPM quota errors driven by 23k–60k input tokens per multi-step intent, `1` transient Gemini demand spike, and `8` temporary DNS `ENOTFOUND` failures). Additionally, on 3 unfulfillable intents (#5, #17, #20), Gemini exhausted `stepCountIs(8)` before generating a final summary sentence — documented in [EVAL_REPORT.md](./EVAL_REPORT.md) and [RELEASE_AUDIT.md](../RELEASE_AUDIT.md).
+
+**Pre-deployment security reminder:** Rotate any API keys and `JWT_SECRET` shared during development before publishing or deploying publicly.
 
 ---
 

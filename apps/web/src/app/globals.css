@@ -1,25 +1,37 @@
 @import 'tailwindcss';
 
 :root {
-  --surface: #fbf8f3;
-  --surface-soft: #f3efe8;
-  --surface-elevated: #ffffff;
-  --ink: #1b1917;
-  --ink-muted: #635c55;
-  --ink-subtle: #8b837a;
-  --border: #e8e1d6;
-  --border-strong: #d6ccbd;
-  --brand: #f25c2a;
-  --brand-hover: #dc491b;
-  --brand-soft: #fff0ea;
-  --safe: #15803d;
-  --safe-soft: #ecfdf3;
-  --warn: #b45309;
-  --warn-soft: #fffbeb;
-  --danger: #b91c1c;
+  color-scheme: light;
+
+  /* FLAVION Editorial Warm Palette (WCAG 2.2 AA verified ratios) */
+  --surface: #faf7f2;          /* Warm Ivory */
+  --surface-soft: #f1ece3;     /* Soft Cream */
+  --surface-elevated: #ffffff; /* Pure Paper */
+  --ink: #1a1614;              /* Deep Charcoal (16.81:1 on ivory) */
+  --ink-muted: #575049;        /* Warm Slate (7.42:1 on ivory) */
+  --ink-subtle: #6c645b;       /* Muted Umber (5.44:1 on ivory, 5.81:1 on white) */
+  --border: #e5ddd0;           /* Soft Neutral divider */
+  --border-strong: #cfc5b6;    /* Structural card border */
+  --border-control: #8c8173;   /* Interactive input boundary (3.57:1 WCAG 1.4.11) */
+
+  /* Refined Terracotta-Coral Brand Tokens */
+  --brand: #c2411c;            /* Primary interactive (5.16:1 white, 4.68:1 on soft) */
+  --brand-hover: #a33312;      /* Hover (6.91:1 white) */
+  --brand-accent: #e8592b;     /* Decorative non-text SVG/dot accent ONLY */
+  --brand-soft: #fff1eb;       /* Soft blush-coral surface */
+
+  /* Semantic Safety Tokens */
+  --safe: #166534;             /* Refined Forest Green (6.59:1 on safe-soft) */
+  --safe-soft: #edf9f0;
+  --warn: #92400e;             /* Warm Amber (6.60:1 on warn-soft) */
+  --warn-soft: #fef6e7;
+  --danger: #991b1b;           /* Deep Crimson (7.60:1 on danger-soft) */
   --danger-soft: #fef2f2;
-  --shadow-soft: 0 1px 2px rgba(27, 25, 23, 0.04), 0 6px 20px rgba(27, 25, 23, 0.04);
-  --shadow-card: 0 2px 6px rgba(27, 25, 23, 0.04), 0 12px 28px rgba(27, 25, 23, 0.06);
+
+  /* Restrained Elevation */
+  --shadow-soft: 0 1px 2px rgba(26, 22, 20, 0.04), 0 6px 18px rgba(26, 22, 20, 0.04);
+  --shadow-card: 0 2px 6px rgba(26, 22, 20, 0.04), 0 12px 28px rgba(26, 22, 20, 0.06);
+  --shadow-elevated: 0 8px 30px rgba(26, 22, 20, 0.12);
 }
 
 @theme inline {
@@ -34,6 +46,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -41,6 +54,7 @@ body {
   color: var(--ink);
   font-family: var(--font-jakarta), 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 /* Native modal dialog scroll containment (modern-web-guidance) */
@@ -51,13 +65,26 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgba(27, 25, 23, 0.45);
+  background-color: rgba(26, 22, 20, 0.48);
   backdrop-filter: blur(2px);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] {
     animation: dialog-pop 160ms ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -77,6 +104,13 @@ dialog::backdrop {
   outline-offset: 2px;
 }
 
+@media (forced-colors: active) {
+  .focus-ring:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
 .sr-only-skip:focus {
   position: fixed;
   top: 12px;
@@ -89,4 +123,16 @@ dialog::backdrop {
   border-radius: 0.5rem;
   background: var(--ink);
   color: #ffffff;
+  outline: 2px solid var(--brand-accent);
+  outline-offset: 2px;
+}
+
+/* Performance: skip layout/paint for offscreen below-the-fold card rows */
+.cv-auto-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 310px;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }

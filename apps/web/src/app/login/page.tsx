@@ -35,14 +35,14 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-5 py-12">
+    <main id="main-content" tabIndex={-1} className="flex min-h-screen flex-col items-center justify-center px-5 py-12 outline-none">
       <Link href="/" className="focus-ring mb-8 rounded-lg">
         <BrandLogo />
       </Link>
 
       <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-white p-7 shadow-[var(--shadow-card)]">
         <h1 className="font-[var(--font-fraunces)] text-2xl font-semibold tracking-tight">
-          Sign in to Twiggy Genie
+          Sign in to Flavion
         </h1>
         <p className="mt-1 text-sm text-[var(--ink-muted)]">
           Access your dietary profile, live cart, order tracking, and Genie AI.
@@ -61,7 +61,7 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="focus-ring mt-1.5 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2.5 text-sm"
+              className="focus-ring mt-1.5 min-h-[42px] w-full rounded-xl border border-[var(--border-control)] bg-[var(--surface)] px-3.5 py-2.5 text-sm"
             />
           </div>
 
@@ -80,7 +80,7 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="focus-ring mt-1.5 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2.5 text-sm"
+              className="focus-ring mt-1.5 min-h-[42px] w-full rounded-xl border border-[var(--border-control)] bg-[var(--surface)] px-3.5 py-2.5 text-sm"
             />
           </div>
 
@@ -126,12 +126,12 @@ export default function LoginPage() {
         </div>
 
         <p className="mt-5 text-center text-xs text-[var(--ink-muted)]">
-          New to Twiggy Genie?{' '}
-          <Link href="/signup" className="font-semibold text-[var(--brand)] hover:underline">
+          New to Flavion?{' '}
+          <Link href="/signup" className="focus-ring rounded font-semibold text-[var(--brand)] hover:underline">
             Create an account
           </Link>
         </p>
       </div>
-    </div>
+    </main>
   );
 }

@@ -6,8 +6,9 @@ import { useState } from 'react';
 import type { OrderPreviewDto } from '@twiggy/shared';
 import { api, ApiClientError } from '@/lib/api';
 import { formatDateTime, formatInr } from '@/lib/format';
+import { PriceBreakdown } from './price-breakdown';
 import { useApp } from './providers';
-import { ModalDialog, VegTypeBadge } from './ui';
+import { Button, ModalDialog, VegTypeBadge } from './ui';
 
 export function CheckoutPreviewModal({
   open,
@@ -44,7 +45,7 @@ export function CheckoutPreviewModal({
       await refreshCart();
       setHighValueChecked(false);
       onClose();
-      notify(`Order ${order.orderNumber} placed!`, 'success');
+      notify(`Order ${order.orderNumber} confirmed!`, 'success');
       router.push(`/orders/${order.id}`);
     } catch (err) {
       const msg =
@@ -63,30 +64,30 @@ export function CheckoutPreviewModal({
         setErrorMsg(null);
         onClose();
       }}
-      title="Confirm your order preview"
+      title="Order preview"
       maxWidthClass="max-w-xl"
     >
       <div className="space-y-5">
-        {/* Visibly distinct PREVIEW state banner */}
-        <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-[var(--warn-soft)] px-3.5 py-2.5 text-xs text-[var(--warn)]">
+        {/* Visibly distinct ORDER PREVIEW banner */}
+        <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-[var(--warn-soft)] px-4 py-3 text-xs text-[var(--warn)]">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <div>
-            <p className="font-semibold">Order preview — not placed yet</p>
-            <p className="mt-0.5 opacity-90">
-              Single-use confirmation expires at {formatDateTime(preview.expiresAt)}. Review your
-              items, safety status, and charges before placing the order.
+            <p className="font-bold tracking-wide uppercase">Order preview — not placed yet</p>
+            <p className="mt-0.5 text-amber-900">
+              Single-use confirmation expires at {formatDateTime(preview.expiresAt)}. Changing your
+              cart automatically invalidates this preview.
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
           <div>
-            <p className="text-sm font-semibold">{preview.restaurant.name}</p>
+            <p className="text-sm font-semibold text-[var(--ink)]">{preview.restaurant.name}</p>
             <p className="text-xs text-[var(--ink-muted)]">
               {preview.restaurant.cuisine} · {preview.restaurant.city}
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-white px-2.5 py-1 text-xs font-medium text-[var(--ink-muted)]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-white px-2.5 py-1 text-xs font-medium text-[var(--ink)]">
             <Clock className="h-3.5 w-3.5 text-[var(--brand)]" aria-hidden="true" />
             {preview.eta.label}
           </span>
@@ -96,7 +97,7 @@ export function CheckoutPreviewModal({
         <div className="flex items-start gap-2.5 text-sm">
           <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand)]" aria-hidden="true" />
           <div>
-            <p className="font-medium text-[var(--ink)]">{preview.deliveryAddress.label}</p>
+            <p className="font-semibold text-[var(--ink)]">{preview.deliveryAddress.label}</p>
             <p className="text-xs text-[var(--ink-muted)]">
               {preview.deliveryAddress.line1}
               {preview.deliveryAddress.line2 ? `, ${preview.deliveryAddress.line2}` : ''},{' '}
@@ -106,56 +107,41 @@ export function CheckoutPreviewModal({
         </div>
 
         {/* Items */}
-        <div className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)]">
+        <ul className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)]">
           {preview.items.map((item) => (
-            <div key={item.id} className="flex items-center justify-between gap-3 px-4 py-3">
+            <li key={item.id} className="flex items-center justify-between gap-3 px-4 py-3">
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium">
+                <p className="truncate text-sm font-medium text-[var(--ink)]">
                   {item.quantity} × {item.dishName}
                 </p>
                 <div className="mt-1 flex items-center gap-2">
                   <VegTypeBadge vegType={item.vegType} jainFriendly={item.jainFriendly} />
-                  <span className="font-mono text-[10px] text-[var(--ink-subtle)]">
+                  <span className="font-mono text-[11px] text-[var(--ink-subtle)]">
                     {item.dishId}
                   </span>
                 </div>
               </div>
-              <span className="text-sm font-semibold tabular-nums">
+              <span className="shrink-0 text-sm font-semibold tabular-nums">
                 {formatInr(item.lineTotal)}
               </span>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
 
         {/* Transparent charges breakdown */}
-        <div className="space-y-1.5 rounded-xl bg-[var(--surface)] px-4 py-3 text-sm">
-          <div className="flex justify-between text-[var(--ink-muted)]">
-            <span>Food subtotal</span>
-            <span className="tabular-nums">{formatInr(preview.subtotal)}</span>
-          </div>
-          <div className="flex justify-between text-[var(--ink-muted)]">
-            <span>Delivery fee</span>
-            <span className="tabular-nums">
-              {preview.deliveryFee === 0 ? 'Free' : formatInr(preview.deliveryFee)}
-            </span>
-          </div>
-          <div className="flex justify-between text-[var(--ink-muted)]">
-            <span>Platform fee</span>
-            <span className="tabular-nums">{formatInr(preview.platformFee)}</span>
-          </div>
-          <div className="flex justify-between text-[var(--ink-muted)]">
-            <span>Taxes (GST 5%)</span>
-            <span className="tabular-nums">{formatInr(preview.tax)}</span>
-          </div>
-          <div className="flex justify-between border-t border-[var(--border)] pt-2 text-base font-bold">
-            <span>Total payable</span>
-            <span className="tabular-nums">{formatInr(preview.total)}</span>
-          </div>
+        <div className="rounded-xl bg-[var(--surface)] px-4 py-3.5">
+          <PriceBreakdown
+            subtotal={preview.subtotal}
+            deliveryFee={preview.deliveryFee}
+            platformFee={preview.platformFee}
+            tax={preview.tax}
+            total={preview.total}
+          />
         </div>
 
         <div className="flex items-center gap-2 text-xs font-medium text-[var(--safe)]">
           <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>Verified open restaurant, dietary compatibility, and allergen safety server-side.</span>
+          <span>Verified open kitchen, dietary rules, and allergen safety server-side.</span>
         </div>
 
         {/* Extra explicit acknowledgement for > ₹2,000 orders */}
@@ -168,10 +154,10 @@ export function CheckoutPreviewModal({
               className="mt-1 h-4 w-4 accent-[var(--brand)]"
             />
             <span>
-              <strong className="block font-semibold text-amber-900">
+              <strong className="block font-semibold text-amber-950">
                 High-value order approval required (above {formatInr(preview.highValueThresholdInr)})
               </strong>
-              <span className="text-xs text-amber-800">
+              <span className="text-xs text-amber-900">
                 I explicitly approve placing this order totaling {formatInr(preview.total)}.
               </span>
             </span>
@@ -187,23 +173,14 @@ export function CheckoutPreviewModal({
           </p>
         )}
 
-        <div className="flex items-center justify-end gap-2.5 pt-1">
-          <button
-            type="button"
-            onClick={onClose}
-            className="focus-ring rounded-xl border border-[var(--border)] px-4 py-2.5 text-sm font-medium text-[var(--ink-muted)] hover:bg-[var(--surface-soft)]"
-          >
+        <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+          <Button variant="outline" onClick={onClose}>
             Back to cart
-          </button>
-          <button
-            type="button"
-            disabled={!canPlace}
-            onClick={() => void handlePlaceOrder()}
-            className="focus-ring inline-flex items-center gap-2 rounded-xl bg-[var(--brand)] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[var(--brand-hover)] disabled:cursor-not-allowed disabled:opacity-50"
-          >
+          </Button>
+          <Button disabled={!canPlace} onClick={() => void handlePlaceOrder()}>
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
             {placing ? 'Placing order…' : `Confirm & place · ${formatInr(preview.total)}`}
-          </button>
+          </Button>
         </div>
       </div>
     </ModalDialog>

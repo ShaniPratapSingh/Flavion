@@ -113,7 +113,7 @@ export default function PreferencesPage() {
                       className={`focus-ring rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition ${
                         active
                           ? 'border-red-400 bg-red-600 text-white shadow-xs'
-                          : 'border-[var(--border-strong)] bg-white text-[var(--ink)] hover:border-red-300'
+                          : 'border-[var(--border-control)] bg-white text-[var(--ink)] hover:border-red-300'
                       }`}
                     >
                       {active ? `✕ Blocking ${formatAllergenLabel(a)}` : formatAllergenLabel(a)}
@@ -140,7 +140,7 @@ export default function PreferencesPage() {
                     className={`focus-ring rounded-xl border px-3 py-3 text-xs font-semibold transition ${
                       diet === d
                         ? 'border-emerald-500 bg-[var(--safe-soft)] text-[var(--safe)]'
-                        : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-muted)] hover:border-[var(--border-strong)]'
+                        : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-muted)] hover:border-[var(--border-control)]'
                     }`}
                   >
                     {formatDietLabel(d)}
@@ -157,7 +157,7 @@ export default function PreferencesPage() {
                     id="pref-city"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="focus-ring mt-1 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-sm"
+                    className="focus-ring mt-1 w-full rounded-xl border border-[var(--border-control)] bg-[var(--surface)] px-3 py-2 text-sm"
                   >
                     {CITIES.map((c) => (
                       <option key={c} value={c}>
@@ -178,7 +178,7 @@ export default function PreferencesPage() {
                     value={budget}
                     onChange={(e) => setBudget(e.target.value)}
                     placeholder="No limit"
-                    className="focus-ring mt-1 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-sm tabular-nums"
+                    className="focus-ring mt-1 w-full rounded-xl border border-[var(--border-control)] bg-[var(--surface)] px-3 py-2 text-sm tabular-nums"
                   />
                 </div>
                 <div>
@@ -189,7 +189,7 @@ export default function PreferencesPage() {
                     id="pref-spice"
                     value={spice}
                     onChange={(e) => setSpice(e.target.value)}
-                    className="focus-ring mt-1 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-sm"
+                    className="focus-ring mt-1 w-full rounded-xl border border-[var(--border-control)] bg-[var(--surface)] px-3 py-2 text-sm"
                   >
                     <option value="">No preference</option>
                     <option value="0">0 — Mild / None</option>

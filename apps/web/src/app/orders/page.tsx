@@ -6,14 +6,14 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { AppShell } from '@/components/app-shell';
 import { useApp } from '@/components/providers';
-import { Skeleton } from '@/components/ui';
+import { EmptyState, Skeleton } from '@/components/ui';
 import { api } from '@/lib/api';
 import { formatDateTime, formatInr } from '@/lib/format';
 
 function statusStyle(status: string) {
-  if (status === 'DELIVERED') return 'border-emerald-200 bg-[var(--safe-soft)] text-[var(--safe)]';
-  if (status === 'CANCELLED') return 'border-red-200 bg-[var(--danger-soft)] text-[var(--danger)]';
-  return 'border-amber-200 bg-[var(--warn-soft)] text-[var(--warn)]';
+  if (status === 'DELIVERED') return 'border-emerald-300 bg-[var(--safe-soft)] text-[var(--safe)]';
+  if (status === 'CANCELLED') return 'border-red-300 bg-[var(--danger-soft)] text-[var(--danger)]';
+  return 'border-amber-300 bg-[var(--warn-soft)] text-[var(--warn)]';
 }
 
 export default function OrdersPage() {
@@ -34,7 +34,7 @@ export default function OrdersPage() {
 
   return (
     <AppShell>
-      <div className="mx-auto w-full max-w-4xl px-5 py-6 sm:px-7">
+      <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-7">
         <h1 className="font-[var(--font-fraunces)] text-2xl font-semibold tracking-tight sm:text-3xl">
           My Orders
         </h1>
@@ -48,28 +48,36 @@ export default function OrdersPage() {
             <Skeleton className="h-28 w-full" />
           </div>
         ) : !user ? (
-          <div className="mt-6 rounded-2xl border border-[var(--border)] bg-white p-8 text-center">
-            <p className="text-sm font-semibold">Sign in to view your orders</p>
-            <Link
-              href="/login"
-              className="focus-ring mt-4 inline-block rounded-xl bg-[var(--brand)] px-5 py-2 text-xs font-semibold text-white"
-            >
-              Sign in
-            </Link>
+          <div className="mt-6">
+            <EmptyState
+              icon={<Package className="h-6 w-6" aria-hidden="true" />}
+              title="Sign in to view your orders"
+              description="Your order history and live tracking timeline are private to your account."
+              action={
+                <Link
+                  href="/login"
+                  className="focus-ring inline-flex min-h-[40px] items-center rounded-xl bg-[var(--brand)] px-5 text-xs font-semibold text-white hover:bg-[var(--brand-hover)]"
+                >
+                  Sign in
+                </Link>
+              }
+            />
           </div>
         ) : orders.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-[var(--border)] bg-white p-10 text-center">
-            <Package className="mx-auto h-8 w-8 text-[var(--ink-subtle)]" aria-hidden="true" />
-            <p className="mt-3 text-sm font-semibold">No orders yet</p>
-            <p className="mt-1 text-xs text-[var(--ink-muted)]">
-              Explore restaurants or chat with Genie to place your first meal.
-            </p>
-            <Link
-              href="/explore"
-              className="focus-ring mt-4 inline-block rounded-xl bg-[var(--brand)] px-5 py-2 text-xs font-semibold text-white"
-            >
-              Explore restaurants
-            </Link>
+          <div className="mt-6">
+            <EmptyState
+              icon={<Package className="h-6 w-6" aria-hidden="true" />}
+              title="No orders yet"
+              description="Explore restaurants or ask Flavion Genie to prepare your first meal."
+              action={
+                <Link
+                  href="/explore"
+                  className="focus-ring inline-flex min-h-[40px] items-center rounded-xl bg-[var(--brand)] px-5 text-xs font-semibold text-white hover:bg-[var(--brand-hover)]"
+                >
+                  Explore restaurants
+                </Link>
+              }
+            />
           </div>
         ) : (
           <div className="mt-6 space-y-3">
@@ -90,14 +98,16 @@ export default function OrdersPage() {
                       {order.status.replaceAll('_', ' ')}
                     </span>
                   </div>
-                  <h2 className="mt-1.5 text-base font-semibold">{order.restaurant.name}</h2>
+                  <h2 className="mt-1.5 text-base font-semibold text-[var(--ink)]">
+                    {order.restaurant.name}
+                  </h2>
                   <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
                     {order.items.map((i) => `${i.quantity}× ${i.dishName}`).join(', ')}
                   </p>
-                  <p className="mt-2 inline-flex items-center gap-3 text-[11px] text-[var(--ink-subtle)]">
+                  <p className="mt-2 inline-flex flex-wrap items-center gap-3 text-[11px] text-[var(--ink-subtle)]">
                     <span>{formatDateTime(order.placedAt)}</span>
                     <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3 w-3" />
+                      <Clock className="h-3 w-3" aria-hidden="true" />
                       {order.etaLabel}
                     </span>
                   </p>

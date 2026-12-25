@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   Clock,
+  Info,
   Plus,
   Search,
   ShieldAlert,
@@ -15,7 +16,7 @@ import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { AppShell } from '@/components/app-shell';
 import { useApp } from '@/components/providers';
-import { CuisineImage, Skeleton, SpiceMeter, VegTypeBadge } from '@/components/ui';
+import { CuisineImage, EmptyState, Skeleton, SpiceMeter, VegTypeBadge } from '@/components/ui';
 import { api } from '@/lib/api';
 import { formatAllergenLabel, formatInr, priceBandLabel } from '@/lib/format';
 
@@ -75,37 +76,45 @@ export default function RestaurantDetailPage() {
 
   return (
     <AppShell>
-      <div className="mx-auto w-full max-w-4xl px-5 py-6 sm:px-7">
+      <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-7">
         <Link
           href="/explore"
-          className="focus-ring inline-flex items-center gap-1.5 rounded-lg text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--brand)]"
+          className="focus-ring inline-flex min-h-[34px] items-center gap-1.5 rounded-lg text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--brand)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Back to restaurants
         </Link>
 
         {errorMsg ? (
-          <div className="mt-5 rounded-2xl border border-red-200 bg-[var(--danger-soft)] p-6 text-sm text-[var(--danger)]">
+          <div
+            role="alert"
+            className="mt-5 rounded-2xl border border-red-200 bg-[var(--danger-soft)] p-6 text-sm font-medium text-[var(--danger)]"
+          >
             {errorMsg}
           </div>
         ) : loading && !restaurant ? (
           <div className="mt-5 space-y-4">
-            <Skeleton className="h-52 w-full" />
-            <Skeleton className="h-24 w-full" />
-            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-56 w-full" />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Skeleton className="h-36 w-full" />
+              <Skeleton className="h-36 w-full" />
+            </div>
           </div>
         ) : restaurant ? (
           <>
             {/* Restaurant Banner */}
-            <header className="mt-4 overflow-hidden rounded-3xl border border-[var(--border)] bg-white shadow-xs">
+            <header className="mt-3 overflow-hidden rounded-3xl border border-[var(--border)] bg-white shadow-[var(--shadow-soft)]">
               <div className="relative">
                 <CuisineImage
                   cuisine={restaurant.cuisine}
-                  alt={restaurant.name}
-                  className={`aspect-[21/7] w-full ${restaurant.isOpen ? '' : 'grayscale opacity-75'}`}
+                  alt={`${restaurant.name} — ${restaurant.cuisine}`}
+                  sizes="(max-width: 1024px) 100vw, 900px"
+                  priority
+                  fetchPriority="high"
+                  className={`aspect-[21/7] min-h-[160px] w-full ${restaurant.isOpen ? '' : 'grayscale opacity-75'}`}
                 />
                 {!restaurant.isOpen && (
-                  <span className="absolute top-4 left-4 rounded-full bg-[var(--danger)] px-3 py-1 text-xs font-semibold text-white">
+                  <span className="absolute top-4 left-4 rounded-full bg-[var(--danger)] px-3 py-1 text-xs font-semibold text-white shadow-sm">
                     Currently Closed — Ordering Disabled
                   </span>
                 )}
@@ -113,24 +122,23 @@ export default function RestaurantDetailPage() {
               <div className="p-5 sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <h1 className="font-[var(--font-fraunces)] text-2xl font-semibold sm:text-3xl">
                         {restaurant.name}
                       </h1>
-                      <span className="rounded bg-[var(--surface-soft)] px-2 py-0.5 font-mono text-[11px] text-[var(--ink-subtle)]">
+                      <span className="rounded bg-[var(--surface-soft)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--ink-subtle)]">
                         {restaurant.id}
                       </span>
                     </div>
                     <p className="mt-1 text-sm text-[var(--ink-muted)]">
-                      {restaurant.cuisine} · {restaurant.city} · {priceBandLabel(restaurant.priceBand)}
+                      {restaurant.cuisine} · {restaurant.city} ·{' '}
+                      {priceBandLabel(restaurant.priceBand)}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-xl bg-emerald-50 px-3 py-1.5 text-sm font-bold text-emerald-800">
-                      <Star className="h-4 w-4 fill-current" aria-hidden="true" />
-                      {restaurant.rating.toFixed(1)}
-                    </span>
-                  </div>
+                  <span className="inline-flex items-center gap-1 rounded-xl bg-emerald-50 px-3 py-1.5 text-sm font-bold text-emerald-900 tabular-nums">
+                    <Star className="h-4 w-4 fill-current" aria-hidden="true" />
+                    {restaurant.rating.toFixed(1)}
+                  </span>
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-[var(--ink-muted)]">
@@ -140,26 +148,29 @@ export default function RestaurantDetailPage() {
                       {restaurant.eta.label}
                     </span>
                   )}
-                  <span>Hours: {restaurant.openHours}</span>
+                  <span className="tabular-nums">Hours: {restaurant.openHours}</span>
                 </div>
 
                 {/* Safe escaped vendor text — NEVER executed as HTML or instructions */}
-                <div className="mt-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-xs text-[var(--ink-muted)]">
-                  <span className="font-semibold text-[var(--ink)]">About this restaurant: </span>
-                  {restaurant.description}
+                <div className="mt-4 flex items-start gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-xs text-[var(--ink-muted)]">
+                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--ink-subtle)]" aria-hidden="true" />
+                  <p>
+                    <span className="font-semibold text-[var(--ink)]">Vendor note: </span>
+                    {restaurant.description}
+                  </p>
                 </div>
               </div>
             </header>
 
             {!restaurant.isOpen && (
-              <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-amber-200 bg-[var(--warn-soft)] px-4 py-3 text-xs font-medium text-[var(--warn)]">
+              <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-amber-300 bg-[var(--warn-soft)] px-4 py-3 text-xs font-medium text-[var(--warn)]">
                 <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                This restaurant is closed right now. Menu items are shown for browsing only.
+                This kitchen is closed right now. Menu items are shown for browsing only.
               </div>
             )}
 
             {/* Menu Filters */}
-            <div className="mt-6 flex flex-wrap items-center gap-2.5 rounded-2xl border border-[var(--border)] bg-white p-3.5">
+            <div className="mt-6 flex flex-wrap items-center gap-2.5 rounded-2xl border border-[var(--border)] bg-white p-3.5 shadow-[var(--shadow-soft)]">
               <div className="relative min-w-[180px] flex-1">
                 <Search
                   className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ink-subtle)]"
@@ -174,7 +185,7 @@ export default function RestaurantDetailPage() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search dishes…"
-                  className="focus-ring w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] py-1.5 pr-3 pl-8 text-sm"
+                  className="focus-ring min-h-[38px] w-full rounded-xl border border-[var(--border-control)] bg-[var(--surface)] py-1.5 pr-3 pl-8 text-sm placeholder:text-[var(--ink-subtle)]"
                 />
               </div>
 
@@ -182,7 +193,7 @@ export default function RestaurantDetailPage() {
                 aria-label="Filter by dish type"
                 value={vegType}
                 onChange={(e) => setVegType(e.target.value)}
-                className="focus-ring rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs"
+                className="focus-ring min-h-[38px] rounded-xl border border-[var(--border-control)] bg-[var(--surface)] px-3 py-1.5 text-xs"
               >
                 <option value="">All types</option>
                 <option value="veg">Veg only</option>
@@ -194,7 +205,7 @@ export default function RestaurantDetailPage() {
                 aria-label="Max price"
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(e.target.value)}
-                className="focus-ring rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs"
+                className="focus-ring min-h-[38px] rounded-xl border border-[var(--border-control)] bg-[var(--surface)] px-3 py-1.5 text-xs"
               >
                 <option value="">Any price</option>
                 <option value="200">≤ ₹200</option>
@@ -202,7 +213,7 @@ export default function RestaurantDetailPage() {
                 <option value="400">≤ ₹400</option>
               </select>
 
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium">
+              <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-control)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium">
                 <input
                   type="checkbox"
                   checked={jainOnly}
@@ -220,33 +231,37 @@ export default function RestaurantDetailPage() {
               </h2>
 
               {dishes.length === 0 ? (
-                <div className="rounded-2xl border border-[var(--border)] bg-white p-8 text-center text-sm text-[var(--ink-muted)]">
-                  No dishes match these filters.
-                </div>
+                <EmptyState
+                  icon={<Search className="h-5 w-5" aria-hidden="true" />}
+                  title="No dishes match these filters"
+                  description="Try clearing your search or switching dish type filters."
+                />
               ) : (
                 <div className="grid gap-3 sm:grid-cols-2">
-                  {dishes.map((dish) => {
+                  {dishes.map((dish, idx) => {
                     const blocked = dish.compatibility && !dish.compatibility.allowed;
                     return (
                       <article
                         key={dish.id}
                         className={`flex flex-col justify-between rounded-2xl border bg-white p-4 transition ${
+                          idx >= 6 ? 'cv-auto-card' : ''
+                        } ${
                           blocked
-                            ? 'border-amber-200 bg-amber-50/30'
-                            : 'border-[var(--border)] hover:border-[var(--border-strong)]'
+                            ? 'border-amber-300 bg-amber-50/35'
+                            : 'border-[var(--border)] hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-soft)]'
                         }`}
                       >
                         <div>
                           <div className="flex items-start justify-between gap-2">
-                            <div>
+                            <div className="min-w-0">
                               <h3 className="text-sm font-semibold text-[var(--ink)]">
                                 {dish.name}
                               </h3>
-                              <p className="mt-0.5 font-mono text-[10px] text-[var(--ink-subtle)]">
+                              <p className="mt-0.5 font-mono text-[11px] text-[var(--ink-subtle)]">
                                 {dish.id} · {dish.prepMinutes}m prep
                               </p>
                             </div>
-                            <span className="text-sm font-bold tabular-nums">
+                            <span className="shrink-0 text-sm font-bold tabular-nums">
                               {formatInr(dish.price)}
                             </span>
                           </div>
@@ -257,8 +272,8 @@ export default function RestaurantDetailPage() {
                               jainFriendly={dish.jainFriendly}
                             />
                             <SpiceMeter level={dish.spiceLevel} />
-                            <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[var(--ink-muted)]">
-                              <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                            <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[var(--ink-muted)] tabular-nums">
+                              <Star className="h-3 w-3 fill-amber-500 text-amber-500" aria-hidden="true" />
                               {dish.rating.toFixed(1)}
                             </span>
                           </div>
@@ -268,7 +283,7 @@ export default function RestaurantDetailPage() {
                               {dish.allergens.map((a) => (
                                 <span
                                   key={a}
-                                  className="rounded-md bg-[var(--surface-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--ink-muted)]"
+                                  className="rounded-md bg-[var(--surface-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-muted)]"
                                 >
                                   Contains: {formatAllergenLabel(a)}
                                 </span>
@@ -277,24 +292,24 @@ export default function RestaurantDetailPage() {
                           )}
 
                           {blocked && (
-                            <p className="mt-2 flex items-start gap-1 text-[11px] font-medium text-[var(--danger)]">
-                              <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                            <p className="mt-2 flex items-start gap-1 text-xs font-medium text-[var(--danger)]">
+                              <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                               <span>{dish.compatibility!.reasons[0]}</span>
                             </p>
                           )}
                         </div>
 
                         <div className="mt-4 flex items-center justify-between border-t border-[var(--border)] pt-3">
-                          <span className="text-[11px] text-[var(--ink-muted)]">
+                          <span className="text-xs text-[var(--ink-muted)]">
                             {dish.eta ? dish.eta.label : `${dish.prepMinutes}m prep`}
                           </span>
                           <button
                             type="button"
                             disabled={!restaurant.isOpen || addingId === dish.id}
                             onClick={() => void handleAdd(dish.id)}
-                            className={`focus-ring inline-flex items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-45 ${
+                            className={`focus-ring inline-flex min-h-[36px] items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-45 ${
                               blocked
-                                ? 'border border-red-200 bg-[var(--danger-soft)] text-[var(--danger)]'
+                                ? 'border border-red-300 bg-[var(--danger-soft)] text-[var(--danger)]'
                                 : 'bg-[var(--brand)] text-white hover:bg-[var(--brand-hover)]'
                             }`}
                           >

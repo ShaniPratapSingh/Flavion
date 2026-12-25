@@ -56,14 +56,14 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-5 py-10">
+    <main id="main-content" tabIndex={-1} className="flex min-h-screen flex-col items-center justify-center px-5 py-10 outline-none">
       <Link href="/" className="focus-ring mb-7 rounded-lg">
         <BrandLogo />
       </Link>
 
       <div className="w-full max-w-lg rounded-2xl border border-[var(--border)] bg-white p-7 shadow-[var(--shadow-card)]">
         <h1 className="font-[var(--font-fraunces)] text-2xl font-semibold tracking-tight">
-          Create your account
+          Create your Flavion account
         </h1>
         <p className="mt-1 text-sm text-[var(--ink-muted)]">
           Set your dietary preferences and allergies once — Genie enforces them automatically.
@@ -84,7 +84,7 @@ export default function SignupPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Aarav Sharma"
-                className="focus-ring mt-1 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2 text-sm"
+                className="focus-ring mt-1 w-full rounded-xl border border-[var(--border-control)] bg-[var(--surface)] px-3.5 py-2 text-sm"
               />
             </div>
             <div>
@@ -98,7 +98,7 @@ export default function SignupPage() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+91 98765 43210"
-                className="focus-ring mt-1 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2 text-sm"
+                className="focus-ring mt-1 w-full rounded-xl border border-[var(--border-control)] bg-[var(--surface)] px-3.5 py-2 text-sm"
               />
             </div>
           </div>
@@ -115,7 +115,7 @@ export default function SignupPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="aarav@example.com"
-              className="focus-ring mt-1 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2 text-sm"
+              className="focus-ring mt-1 w-full rounded-xl border border-[var(--border-control)] bg-[var(--surface)] px-3.5 py-2 text-sm"
             />
           </div>
 
@@ -132,7 +132,7 @@ export default function SignupPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimum 8 characters"
-              className="focus-ring mt-1 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2 text-sm"
+              className="focus-ring mt-1 w-full rounded-xl border border-[var(--border-control)] bg-[var(--surface)] px-3.5 py-2 text-sm"
             />
           </div>
 
@@ -145,7 +145,7 @@ export default function SignupPage() {
                 id="su-city"
                 value={city}
                 onChange={(e) => setCity(e.target.value as (typeof CITIES)[number])}
-                className="focus-ring mt-1 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-sm"
+                className="focus-ring mt-1 w-full rounded-xl border border-[var(--border-control)] bg-[var(--surface)] px-3 py-2 text-sm"
               >
                 {CITIES.map((c) => (
                   <option key={c} value={c}>
@@ -162,7 +162,7 @@ export default function SignupPage() {
                 id="su-diet"
                 value={diet}
                 onChange={(e) => setDiet(e.target.value as (typeof DIET_TYPES)[number])}
-                className="focus-ring mt-1 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-sm"
+                className="focus-ring mt-1 w-full rounded-xl border border-[var(--border-control)] bg-[var(--surface)] px-3 py-2 text-sm"
               >
                 {DIET_TYPES.map((d) => (
                   <option key={d} value={d}>
@@ -182,7 +182,7 @@ export default function SignupPage() {
                 max={50000}
                 value={budget}
                 onChange={(e) => setBudget(e.target.value)}
-                className="focus-ring mt-1 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-sm tabular-nums"
+                className="focus-ring mt-1 w-full rounded-xl border border-[var(--border-control)] bg-[var(--surface)] px-3 py-2 text-sm tabular-nums"
               />
             </div>
           </div>
@@ -201,7 +201,7 @@ export default function SignupPage() {
                     className={`focus-ring rounded-full border px-3 py-1 text-xs font-medium transition ${
                       selected
                         ? 'border-red-300 bg-[var(--danger-soft)] text-[var(--danger)]'
-                        : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-muted)] hover:border-[var(--border-strong)]'
+                        : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-muted)] hover:border-[var(--border-control)]'
                     }`}
                   >
                     {formatAllergenLabel(a)}
@@ -237,6 +237,6 @@ export default function SignupPage() {
           </Link>
         </p>
       </div>
-    </div>
+    </main>
   );
 }

@@ -264,6 +264,9 @@ export async function getRestaurantMenu(
   const where: Prisma.DishWhereInput = {
     restaurantId,
     ...buildDishWhereForDiet(effectiveDiet, params.vegType),
+    ...(effectiveAllergens.length > 0
+      ? { NOT: { allergens: { hasSome: effectiveAllergens } } }
+      : {}),
   };
   if (params.jainOnly === true) where.jainFriendly = true;
   if (params.maxPrice !== undefined) where.price = { lte: params.maxPrice };
@@ -365,6 +368,9 @@ export async function searchDishes(
   const where: Prisma.DishWhereInput = {
     restaurant: restaurantWhere,
     ...buildDishWhereForDiet(effectiveDiet, params.vegType),
+    ...(effectiveAllergens.length > 0
+      ? { NOT: { allergens: { hasSome: effectiveAllergens } } }
+      : {}),
   };
   if (params.jainOnly === true) where.jainFriendly = true;
   if (params.maxPrice !== undefined) where.price = { lte: params.maxPrice };

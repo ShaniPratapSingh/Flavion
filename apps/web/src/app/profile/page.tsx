@@ -111,7 +111,7 @@ export default function ProfilePage() {
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="focus-ring mt-1 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2 text-sm"
+                    className="focus-ring mt-1 w-full rounded-xl border border-[var(--border-control)] bg-[var(--surface)] px-3.5 py-2 text-sm"
                   />
                 </div>
                 <div>
@@ -123,7 +123,7 @@ export default function ProfilePage() {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+91 98765 43210"
-                    className="focus-ring mt-1 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2 text-sm"
+                    className="focus-ring mt-1 w-full rounded-xl border border-[var(--border-control)] bg-[var(--surface)] px-3.5 py-2 text-sm"
                   />
                 </div>
               </div>
@@ -198,13 +198,13 @@ export default function ProfilePage() {
                     onChange={(e) => setLabel(e.target.value)}
                     placeholder="Label (Home / Work)"
                     aria-label="Address label"
-                    className="focus-ring rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-sm"
+                    className="focus-ring rounded-xl border border-[var(--border-control)] bg-[var(--surface)] px-3 py-2 text-sm"
                   />
                   <select
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     aria-label="City"
-                    className="focus-ring rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-sm"
+                    className="focus-ring rounded-xl border border-[var(--border-control)] bg-[var(--surface)] px-3 py-2 text-sm"
                   >
                     {CITIES.map((c) => (
                       <option key={c} value={c}>
@@ -219,7 +219,7 @@ export default function ProfilePage() {
                     onChange={(e) => setLine1(e.target.value)}
                     placeholder="Street / building"
                     aria-label="Street address"
-                    className="focus-ring rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-sm"
+                    className="focus-ring rounded-xl border border-[var(--border-control)] bg-[var(--surface)] px-3 py-2 text-sm"
                   />
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">

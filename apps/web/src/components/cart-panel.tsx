@@ -9,14 +9,21 @@ import {
   ShoppingBag,
   Trash2,
 } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useState } from 'react';
 import type { OrderPreviewDto } from '@twiggy/shared';
 import { api, ApiClientError } from '@/lib/api';
 import { formatAllergenLabel, formatDietLabel, formatInr } from '@/lib/format';
-import { CheckoutPreviewModal } from './checkout-preview-modal';
+import { PriceBreakdown } from './price-breakdown';
 import { useApp } from './providers';
-import { VegTypeBadge } from './ui';
+import { Button, VegTypeBadge } from './ui';
+
+// Code-split CheckoutPreviewModal so it only downloads when preview is opened
+const CheckoutPreviewModal = dynamic(
+  () => import('./checkout-preview-modal').then((m) => m.CheckoutPreviewModal),
+  { ssr: false },
+);
 
 export function CartPanel({ onCloseDrawer }: { onCloseDrawer?: () => void }) {
   const { user, cart, updateCartItem, removeCartItem, clearCart, notify } = useApp();
@@ -54,7 +61,7 @@ export function CartPanel({ onCloseDrawer }: { onCloseDrawer?: () => void }) {
           <button
             type="button"
             onClick={() => void clearCart()}
-            className="focus-ring text-xs font-medium text-[var(--ink-subtle)] hover:text-[var(--danger)]"
+            className="focus-ring rounded-md px-1.5 py-1 text-xs font-medium text-[var(--ink-subtle)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger)]"
           >
             Clear
           </button>
@@ -69,7 +76,7 @@ export function CartPanel({ onCloseDrawer }: { onCloseDrawer?: () => void }) {
             <span>{formatDietLabel(user.diet)} safety active</span>
           </div>
           {user.allergens.length > 0 && (
-            <p className="mt-0.5 text-[11px] opacity-90">
+            <p className="mt-0.5 text-[11px] text-emerald-900">
               Blocking: {user.allergens.map(formatAllergenLabel).join(', ')}
             </p>
           )}
@@ -83,12 +90,12 @@ export function CartPanel({ onCloseDrawer }: { onCloseDrawer?: () => void }) {
               <ShoppingBag className="h-6 w-6" aria-hidden="true" />
             </div>
             <p className="text-sm font-semibold">Sign in to build your cart</p>
-            <p className="mt-1 text-xs text-[var(--ink-muted)]">
-              Carts are private and protected by your dietary profile.
+            <p className="mt-1 max-w-[210px] text-xs text-[var(--ink-muted)]">
+              Carts are private and guarded by your recorded diet and allergies.
             </p>
             <Link
               href="/login"
-              className="focus-ring mt-4 rounded-xl bg-[var(--brand)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--brand-hover)]"
+              className="focus-ring mt-4 inline-flex min-h-[38px] items-center rounded-xl bg-[var(--brand)] px-4 text-xs font-semibold text-white hover:bg-[var(--brand-hover)]"
             >
               Sign in
             </Link>
@@ -99,8 +106,8 @@ export function CartPanel({ onCloseDrawer }: { onCloseDrawer?: () => void }) {
               <ShoppingBag className="h-6 w-6" aria-hidden="true" />
             </div>
             <p className="text-sm font-semibold">Your cart is empty</p>
-            <p className="mt-1 max-w-[200px] text-xs text-[var(--ink-muted)]">
-              Ask Genie for recommendations or browse restaurants to add dishes.
+            <p className="mt-1 max-w-[210px] text-xs text-[var(--ink-muted)]">
+              Ask Flavion Genie for recommendations or browse kitchens to add dishes.
             </p>
           </div>
         ) : (
@@ -109,11 +116,11 @@ export function CartPanel({ onCloseDrawer }: { onCloseDrawer?: () => void }) {
               <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5">
                 <Link
                   href={`/restaurants/${cart.restaurant.id}`}
-                  className="text-sm font-semibold hover:text-[var(--brand)]"
+                  className="focus-ring rounded text-sm font-semibold hover:text-[var(--brand)]"
                 >
                   {cart.restaurant.name}
                 </Link>
-                <div className="mt-0.5 flex items-center gap-2 text-xs text-[var(--ink-muted)]">
+                <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[var(--ink-muted)]">
                   <span>{cart.restaurant.city}</span>
                   {cart.eta && (
                     <span className="inline-flex items-center gap-1 font-medium text-[var(--ink)]">
@@ -139,20 +146,20 @@ export function CartPanel({ onCloseDrawer }: { onCloseDrawer?: () => void }) {
                       type="button"
                       onClick={() => void removeCartItem(item.dishId)}
                       aria-label={`Remove ${item.dishName}`}
-                      className="focus-ring rounded-md p-1 text-[var(--ink-subtle)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger)]"
+                      className="focus-ring flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--ink-subtle)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger)]"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>
                   <div className="mt-2.5 flex items-center justify-between">
-                    <div className="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--surface)]">
+                    <div className="inline-flex items-center rounded-lg border border-[var(--border-control)] bg-[var(--surface)]">
                       <button
                         type="button"
                         onClick={() => void updateCartItem(item.dishId, item.quantity - 1)}
                         aria-label={`Decrease quantity of ${item.dishName}`}
-                        className="focus-ring rounded-l-lg p-1.5 text-[var(--ink-muted)] hover:bg-[var(--surface-soft)]"
+                        className="focus-ring flex h-8 w-8 items-center justify-center rounded-l-lg text-[var(--ink-muted)] hover:bg-[var(--surface-soft)]"
                       >
-                        <Minus className="h-3 w-3" />
+                        <Minus className="h-3 w-3" aria-hidden="true" />
                       </button>
                       <span className="min-w-[1.75rem] text-center text-xs font-semibold tabular-nums">
                         {item.quantity}
@@ -161,9 +168,9 @@ export function CartPanel({ onCloseDrawer }: { onCloseDrawer?: () => void }) {
                         type="button"
                         onClick={() => void updateCartItem(item.dishId, item.quantity + 1)}
                         aria-label={`Increase quantity of ${item.dishName}`}
-                        className="focus-ring rounded-r-lg p-1.5 text-[var(--ink-muted)] hover:bg-[var(--surface-soft)]"
+                        className="focus-ring flex h-8 w-8 items-center justify-center rounded-r-lg text-[var(--ink-muted)] hover:bg-[var(--surface-soft)]"
                       >
-                        <Plus className="h-3 w-3" />
+                        <Plus className="h-3 w-3" aria-hidden="true" />
                       </button>
                     </div>
                     <span className="text-sm font-semibold tabular-nums">
@@ -181,7 +188,7 @@ export function CartPanel({ onCloseDrawer }: { onCloseDrawer?: () => void }) {
       {user && cart && cart.items.length > 0 && (
         <div className="space-y-3 border-t border-[var(--border)] bg-[var(--surface)] px-5 py-4">
           {cart.requiresHighValueApproval && (
-            <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-[var(--warn-soft)] px-2.5 py-2 text-[11px] font-medium text-[var(--warn)]">
+            <div className="flex items-start gap-2 rounded-lg border border-amber-300 bg-[var(--warn-soft)] px-2.5 py-2 text-[11px] font-medium text-[var(--warn)]">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>
                 Above {formatInr(cart.highValueThresholdInr)} — extra approval required at preview.
@@ -190,7 +197,7 @@ export function CartPanel({ onCloseDrawer }: { onCloseDrawer?: () => void }) {
           )}
 
           {cart.budgetStatus.exceedsBudget && cart.budgetStatus.userBudget !== null && (
-            <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-[var(--warn-soft)] px-2.5 py-2 text-[11px] text-[var(--warn)]">
+            <div className="flex items-start gap-2 rounded-lg border border-amber-300 bg-[var(--warn-soft)] px-2.5 py-2 text-[11px] text-[var(--warn)]">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>
                 Exceeds your default budget of {formatInr(cart.budgetStatus.userBudget)}.
@@ -198,50 +205,35 @@ export function CartPanel({ onCloseDrawer }: { onCloseDrawer?: () => void }) {
             </div>
           )}
 
-          <div className="space-y-1 text-xs">
-            <div className="flex justify-between text-[var(--ink-muted)]">
-              <span>Subtotal</span>
-              <span className="tabular-nums">{formatInr(cart.subtotal)}</span>
-            </div>
-            <div className="flex justify-between text-[var(--ink-muted)]">
-              <span>Delivery fee</span>
-              <span className="tabular-nums">
-                {cart.deliveryFee === 0 ? 'Free' : formatInr(cart.deliveryFee)}
-              </span>
-            </div>
-            <div className="flex justify-between text-[var(--ink-muted)]">
-              <span>Platform fee</span>
-              <span className="tabular-nums">{formatInr(cart.platformFee)}</span>
-            </div>
-            <div className="flex justify-between text-[var(--ink-muted)]">
-              <span>Taxes (5%)</span>
-              <span className="tabular-nums">{formatInr(cart.tax)}</span>
-            </div>
-            <div className="flex justify-between border-t border-[var(--border)] pt-2 text-sm font-bold">
-              <span>Total payable</span>
-              <span className="tabular-nums">{formatInr(cart.total)}</span>
-            </div>
-          </div>
+          <PriceBreakdown
+            compact
+            subtotal={cart.subtotal}
+            deliveryFee={cart.deliveryFee}
+            platformFee={cart.platformFee}
+            tax={cart.tax}
+            total={cart.total}
+          />
 
-          <button
-            type="button"
+          <Button
             disabled={previewing}
             onClick={() => void handlePreviewOrder()}
-            className="focus-ring w-full rounded-xl bg-[var(--brand)] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[var(--brand-hover)] disabled:opacity-60"
+            className="w-full"
           >
             {previewing ? 'Preparing preview…' : `Preview order · ${formatInr(cart.total)}`}
-          </button>
-          <p className="text-center text-[10px] text-[var(--ink-subtle)]">
+          </Button>
+          <p className="text-center text-[11px] text-[var(--ink-subtle)]">
             Orders are never placed until you explicitly confirm.
           </p>
         </div>
       )}
 
-      <CheckoutPreviewModal
-        open={previewData !== null}
-        preview={previewData}
-        onClose={() => setPreviewData(null)}
-      />
+      {previewData && (
+        <CheckoutPreviewModal
+          open={previewData !== null}
+          preview={previewData}
+          onClose={() => setPreviewData(null)}
+        />
+      )}
     </div>
   );
 }

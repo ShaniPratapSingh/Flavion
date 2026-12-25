@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Fraunces, Plus_Jakarta_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { AppProviders } from '@/components/providers';
@@ -16,10 +16,40 @@ const fraunces = Fraunces({
   display: 'swap',
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://flavion.app';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#faf7f2',
+};
+
 export const metadata: Metadata = {
-  title: 'Twiggy Genie — Your Cravings. Your Rules. One Conversation.',
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: 'FLAVION — Taste Meets Intelligence | AI Food Commerce',
+    template: '%s | FLAVION',
+  },
   description:
-    'Premium AI-powered Indian food commerce with server-enforced dietary safety, allergen protection, and MCP-native ordering.',
+    'Discover amazing food, personalize every order with Flavion Genie, and rely on server-enforced dietary safety, allergen protection, and MCP-native ordering.',
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    url: '/',
+    siteName: 'FLAVION',
+    title: 'FLAVION — Taste Meets Intelligence',
+    description:
+      'AI-powered Indian food commerce with server-enforced dietary safety, allergen protection, and Flavion Genie over MCP.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'FLAVION — Taste Meets Intelligence',
+    description:
+      'Order smarter with Flavion Genie: real kitchens, allergen-safe enforcement, and transparent confirmation previews.',
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

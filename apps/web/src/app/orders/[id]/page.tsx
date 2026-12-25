@@ -7,14 +7,16 @@ import {
   Clock,
   FastForward,
   MapPin,
+  RefreshCw,
   XCircle,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { AppShell } from '@/components/app-shell';
+import { PriceBreakdown } from '@/components/price-breakdown';
 import { useApp } from '@/components/providers';
-import { Skeleton, VegTypeBadge } from '@/components/ui';
+import { Button, Skeleton, VegTypeBadge } from '@/components/ui';
 import { api, ApiClientError } from '@/lib/api';
 import { formatDateTime, formatInr } from '@/lib/format';
 
@@ -24,20 +26,28 @@ export default function OrderTrackingPage() {
   const { notify } = useApp();
   const [order, setOrder] = useState<OrderDto | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const loadOrder = useCallback(async () => {
-    try {
-      const res = await api.getOrder(orderId);
-      setOrder(res.order);
-      setErrorMsg(null);
-    } catch (err) {
-      setErrorMsg(err instanceof ApiClientError ? err.message : 'Order not found.');
-    } finally {
-      setLoading(false);
-    }
-  }, [orderId]);
+  const loadOrder = useCallback(
+    async (manual = false) => {
+      if (manual) setRefreshing(true);
+      try {
+        const res = await api.getOrder(orderId);
+        setOrder(res.order);
+        setLastUpdated(new Date());
+        setErrorMsg(null);
+      } catch (err) {
+        setErrorMsg(err instanceof ApiClientError ? err.message : 'Order not found.');
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    [orderId],
+  );
 
   useEffect(() => {
     void loadOrder();
@@ -79,39 +89,63 @@ export default function OrderTrackingPage() {
       )
     : -1;
   const canCancel = order && (order.status === 'PLACED' || order.status === 'ACCEPTED');
-  const canAdvance =
-    order && order.status !== 'DELIVERED' && order.status !== 'CANCELLED';
+  const canAdvance = order && order.status !== 'DELIVERED' && order.status !== 'CANCELLED';
 
   return (
     <AppShell>
-      <div className="mx-auto w-full max-w-4xl px-5 py-6 sm:px-7">
-        <Link
-          href="/orders"
-          className="focus-ring inline-flex items-center gap-1.5 rounded-lg text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--brand)]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          All orders
-        </Link>
+      <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-7">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Link
+            href="/orders"
+            className="focus-ring inline-flex min-h-[34px] items-center gap-1.5 rounded-lg text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--brand)]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            All orders
+          </Link>
+
+          <button
+            type="button"
+            disabled={refreshing}
+            onClick={() => void loadOrder(true)}
+            className="focus-ring inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--border)] bg-white px-2.5 text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink)]"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`}
+              aria-hidden="true"
+            />
+            {lastUpdated
+              ? `Updated ${lastUpdated.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`
+              : 'Refresh'}
+          </button>
+        </div>
 
         {loading ? (
           <div className="mt-5 space-y-4">
-            <Skeleton className="h-44 w-full" />
+            <Skeleton className="h-48 w-full" />
             <Skeleton className="h-56 w-full" />
           </div>
         ) : errorMsg || !order ? (
-          <div className="mt-5 rounded-2xl border border-red-200 bg-[var(--danger-soft)] p-6 text-sm text-[var(--danger)]">
+          <div
+            role="alert"
+            className="mt-5 rounded-2xl border border-red-200 bg-[var(--danger-soft)] p-6 text-sm font-medium text-[var(--danger)]"
+          >
             {errorMsg ?? 'Order not found.'}
           </div>
         ) : (
           <div className="mt-4 space-y-5">
             {/* Header & Status Banner */}
-            <section className="rounded-3xl border border-[var(--border)] bg-white p-6 shadow-xs">
+            <section className="rounded-3xl border border-[var(--border)] bg-white p-5 shadow-[var(--shadow-soft)] sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="font-mono text-xs font-semibold text-[var(--ink-subtle)]">
-                    {order.orderNumber}
-                  </p>
-                  <h1 className="mt-1 font-[var(--font-fraunces)] text-2xl font-semibold sm:text-3xl">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full border border-emerald-300 bg-[var(--safe-soft)] px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-[var(--safe)] uppercase">
+                      {order.status === 'CANCELLED' ? 'Cancelled' : 'Order Confirmed'}
+                    </span>
+                    <span className="font-mono text-xs font-semibold text-[var(--ink-subtle)]">
+                      {order.orderNumber}
+                    </span>
+                  </div>
+                  <h1 className="mt-2 font-[var(--font-fraunces)] text-2xl font-semibold sm:text-3xl">
                     {order.status === 'CANCELLED'
                       ? 'Order Cancelled'
                       : order.status === 'DELIVERED'
@@ -122,15 +156,13 @@ export default function OrderTrackingPage() {
                     {order.restaurant.name} · {order.restaurant.city}
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold">
-                    <Clock className="h-3.5 w-3.5 text-[var(--brand)]" aria-hidden="true" />
-                    {order.etaLabel}
-                  </span>
-                </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--ink)]">
+                  <Clock className="h-3.5 w-3.5 text-[var(--brand)]" aria-hidden="true" />
+                  {order.etaLabel}
+                </span>
               </div>
 
-              {/* 5-step Tracker */}
+              {/* 5-step Tracker (vertical on mobile, horizontal rail on desktop) */}
               {order.status === 'CANCELLED' ? (
                 <div className="mt-5 flex items-center gap-2.5 rounded-2xl border border-red-200 bg-[var(--danger-soft)] px-4 py-3 text-sm font-medium text-[var(--danger)]">
                   <XCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -141,28 +173,32 @@ export default function OrderTrackingPage() {
               ) : (
                 <ol
                   aria-label="Order delivery progress"
-                  className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5"
+                  className="mt-6 flex flex-col gap-3 sm:grid sm:grid-cols-5 sm:gap-2.5"
                 >
                   {ORDER_PROGRESSION_SEQUENCE.map((step, idx) => {
                     const done = currentStepIdx >= idx;
+                    const current = currentStepIdx === idx;
                     const event = order.statusEvents.find((e) => e.status === step);
                     return (
                       <li
                         key={step}
-                        className={`rounded-2xl border p-3 ${
-                          done
-                            ? 'border-emerald-200 bg-[var(--safe-soft)] text-[var(--safe)]'
-                            : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-subtle)]'
+                        aria-current={current ? 'step' : undefined}
+                        className={`rounded-2xl border p-3 transition ${
+                          current
+                            ? 'border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand)]'
+                            : done
+                              ? 'border-emerald-200 bg-[var(--safe-soft)] text-[var(--safe)]'
+                              : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-subtle)]'
                         }`}
                       >
                         <div className="flex items-center gap-1.5 text-[11px] font-bold">
                           <CheckCircle2
-                            className={`h-3.5 w-3.5 shrink-0 ${done ? 'opacity-100' : 'opacity-30'}`}
+                            className={`h-3.5 w-3.5 shrink-0 ${done ? 'opacity-100' : 'opacity-35'}`}
                             aria-hidden="true"
                           />
                           <span>{step.replaceAll('_', ' ')}</span>
                         </div>
-                        <p className="mt-1 text-[10px] opacity-80">
+                        <p className="mt-1 text-[11px] text-[var(--ink-muted)]">
                           {event ? formatDateTime(event.createdAt) : 'Pending'}
                         </p>
                       </li>
@@ -174,26 +210,16 @@ export default function OrderTrackingPage() {
               {/* Actions */}
               <div className="mt-5 flex flex-wrap gap-2.5">
                 {canAdvance && (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void handleAdvance()}
-                    className="focus-ring inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold hover:border-[var(--brand)] hover:text-[var(--brand)] disabled:opacity-50"
-                  >
+                  <Button variant="outline" size="sm" disabled={busy} onClick={() => void handleAdvance()}>
                     <FastForward className="h-3.5 w-3.5" aria-hidden="true" />
                     Simulate next status
-                  </button>
+                  </Button>
                 )}
                 {canCancel && (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void handleCancel()}
-                    className="focus-ring inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-[var(--danger-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--danger)] hover:bg-red-100 disabled:opacity-50"
-                  >
+                  <Button variant="danger" size="sm" disabled={busy} onClick={() => void handleCancel()}>
                     <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
                     Cancel order
-                  </button>
+                  </Button>
                 )}
               </div>
             </section>
@@ -204,47 +230,34 @@ export default function OrderTrackingPage() {
                 <h2 className="text-sm font-bold">Order receipt</h2>
                 <ul className="mt-3 divide-y divide-[var(--border)]">
                   {order.items.map((item) => (
-                    <li key={item.id} className="flex items-center justify-between py-2.5 text-sm">
-                      <div>
-                        <p className="font-medium">
+                    <li key={item.id} className="flex items-center justify-between gap-2 py-2.5 text-sm">
+                      <div className="min-w-0">
+                        <p className="truncate font-medium">
                           {item.quantity} × {item.dishName}
                         </p>
                         <div className="mt-1 flex items-center gap-2">
                           <VegTypeBadge vegType={item.vegType} />
-                          <span className="font-mono text-[10px] text-[var(--ink-subtle)]">
+                          <span className="font-mono text-[11px] text-[var(--ink-subtle)]">
                             {item.dishId}
                           </span>
                         </div>
                       </div>
-                      <span className="font-semibold tabular-nums">
+                      <span className="shrink-0 font-semibold tabular-nums">
                         {formatInr(item.lineTotal)}
                       </span>
                     </li>
                   ))}
                 </ul>
-                <div className="mt-3 space-y-1 border-t border-[var(--border)] pt-3 text-xs">
-                  <div className="flex justify-between text-[var(--ink-muted)]">
-                    <span>Subtotal</span>
-                    <span className="tabular-nums">{formatInr(order.subtotal)}</span>
-                  </div>
-                  <div className="flex justify-between text-[var(--ink-muted)]">
-                    <span>Delivery fee</span>
-                    <span className="tabular-nums">
-                      {order.deliveryFee === 0 ? 'Free' : formatInr(order.deliveryFee)}
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-[var(--ink-muted)]">
-                    <span>Platform fee</span>
-                    <span className="tabular-nums">{formatInr(order.platformFee)}</span>
-                  </div>
-                  <div className="flex justify-between text-[var(--ink-muted)]">
-                    <span>Taxes</span>
-                    <span className="tabular-nums">{formatInr(order.tax)}</span>
-                  </div>
-                  <div className="flex justify-between border-t border-[var(--border)] pt-2 text-sm font-bold">
-                    <span>Total paid</span>
-                    <span className="tabular-nums">{formatInr(order.total)}</span>
-                  </div>
+                <div className="mt-3 border-t border-[var(--border)] pt-3">
+                  <PriceBreakdown
+                    compact
+                    subtotal={order.subtotal}
+                    deliveryFee={order.deliveryFee}
+                    platformFee={order.platformFee}
+                    tax={order.tax}
+                    total={order.total}
+                    totalLabel="Total paid"
+                  />
                 </div>
               </section>
 
@@ -252,7 +265,7 @@ export default function OrderTrackingPage() {
                 <section className="rounded-2xl border border-[var(--border)] bg-white p-5">
                   <h2 className="text-sm font-bold">Delivery address</h2>
                   <div className="mt-3 flex items-start gap-2.5 text-sm">
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand)]" />
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand)]" aria-hidden="true" />
                     <div>
                       <p className="font-semibold">{order.deliveryAddress.label}</p>
                       <p className="text-xs text-[var(--ink-muted)]">
@@ -265,7 +278,7 @@ export default function OrderTrackingPage() {
                 </section>
 
                 <section className="rounded-2xl border border-[var(--border)] bg-white p-5">
-                  <h2 className="text-sm font-bold">Timeline</h2>
+                  <h2 className="text-sm font-bold">Status timeline</h2>
                   <ol className="mt-3 space-y-3">
                     {order.statusEvents.map((ev) => (
                       <li key={ev.id} className="flex items-start justify-between gap-2 text-xs">
@@ -275,7 +288,7 @@ export default function OrderTrackingPage() {
                           </p>
                           <p className="text-[var(--ink-muted)]">{ev.message}</p>
                         </div>
-                        <span className="shrink-0 text-[10px] text-[var(--ink-subtle)]">
+                        <span className="shrink-0 text-[11px] text-[var(--ink-subtle)] tabular-nums">
                           {formatDateTime(ev.createdAt)}
                         </span>
                       </li>

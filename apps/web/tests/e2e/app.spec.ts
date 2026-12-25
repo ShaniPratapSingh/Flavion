@@ -8,10 +8,10 @@ test.describe('Phase 6 — Twiggy Genie Full End-to-End Frontend Flows', () => {
 
     // 1. Landing page
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: /Your cravings\. Your rules/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Your cravings deserve a/i })).toBeVisible();
     await expect(page.getByText('Popular cuisines')).toBeVisible();
-    await expect(page.getByText('Top-rated open kitchens')).toBeVisible();
-    await expect(page.getByText('R001').or(page.getByText('Live DB'))).toBeVisible();
+    await expect(page.getByText('Trending open kitchens')).toBeVisible();
+    await expect(page.getByText('Verified').first()).toBeVisible();
 
     // 2. Signup with veg + peanut allergy
     await page.goto('/signup');
@@ -34,8 +34,8 @@ test.describe('Phase 6 — Twiggy Genie Full End-to-End Frontend Flows', () => {
     await page.waitForURL('**/genie');
 
     // 3. Genie conversation UI (works both with live LLM reply + MCP trace OR fallback alert)
-    await expect(page.getByText(/What are you craving/i)).toBeVisible();
-    await page.getByLabel('Message Twiggy Genie').fill('Find something spicy under ₹300');
+    await expect(page.getByText(/What are you craving today/i)).toBeVisible();
+    await page.getByLabel('Message Flavion Genie').fill('Find something spicy under ₹300');
     await page.getByRole('button', { name: 'Send message' }).click();
     await expect(
       page
@@ -45,7 +45,7 @@ test.describe('Phase 6 — Twiggy Genie Full End-to-End Frontend Flows', () => {
     ).toBeVisible({ timeout: 25000 });
 
     // 4. Navigation -> Explore & restaurant search
-    await page.getByRole('link', { name: 'Explore' }).click();
+    await page.getByRole('navigation', { name: 'Workspace navigation' }).getByRole('link', { name: 'Explore' }).click();
     await page.waitForURL('**/explore');
     await page.getByLabel('Filter by city').selectOption('Bengaluru');
     await page.getByLabel('Search restaurants or dishes').fill('Chaat');
@@ -74,7 +74,7 @@ test.describe('Phase 6 — Twiggy Genie Full End-to-End Frontend Flows', () => {
 
     // 8. Confirmation preview modal
     await page.getByRole('button', { name: /Preview order/i }).click();
-    await expect(page.getByRole('heading', { name: 'Confirm your order preview' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Order preview' })).toBeVisible();
     await expect(page.getByText(/Order preview — not placed yet/i)).toBeVisible();
 
     // 9. Place order -> redirects to live order tracker
@@ -87,15 +87,16 @@ test.describe('Phase 6 — Twiggy Genie Full End-to-End Frontend Flows', () => {
     await expect(page.getByRole('heading', { name: 'Order ACCEPTED' })).toBeVisible();
 
     // Visit Preferences, Profile, Settings to verify navigation & render cleanly
-    await page.getByRole('link', { name: 'Saved Preferences' }).click();
+    const nav = page.getByRole('navigation', { name: 'Workspace navigation' });
+    await nav.getByRole('link', { name: 'Safety & Diet' }).click();
     await page.waitForURL('**/preferences');
     await expect(page.getByText(/Recorded Allergies/i)).toBeVisible();
 
-    await page.getByRole('link', { name: 'Profile' }).click();
+    await nav.getByRole('link', { name: 'Profile' }).click();
     await page.waitForURL('**/profile');
     await expect(page.getByText('Saved Addresses')).toBeVisible();
 
-    await page.getByRole('link', { name: 'Settings' }).click();
+    await nav.getByRole('link', { name: 'MCP Settings' }).click();
     await page.waitForURL('**/settings');
     await expect(page.getByText('Personal MCP Bearer Tokens')).toBeVisible();
   });

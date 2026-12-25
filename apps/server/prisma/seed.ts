@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scryptSync, randomBytes } from 'node:crypto';
@@ -14,7 +14,9 @@ import {
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-const DATA_DIR = resolve(__dirname, '../data');
+const dataCandidates = [resolve(__dirname, '../data'), resolve(__dirname, '../../data')];
+const DATA_DIR =
+  dataCandidates.find((dir) => existsSync(resolve(dir, 'restaurants.json'))) ?? dataCandidates[0]!;
 
 const prisma = new PrismaClient();
 

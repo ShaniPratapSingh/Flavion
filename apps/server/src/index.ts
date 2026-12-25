@@ -1,9 +1,21 @@
 import { buildApp } from './app.js';
 import { getEnv } from './config/env.js';
 import { prisma } from './db/client.js';
+import { initializeProductionDatabase } from './db/prod-init.js';
 
 async function start(): Promise<void> {
   const env = getEnv();
+
+  if (env.NODE_ENV === 'production') {
+    try {
+      await initializeProductionDatabase();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.error('[prod-init] Automatic database initialization failed:', msg);
+      // Keep starting HTTP server so /api/health reports the exact safe Prisma diagnostic
+    }
+  }
+
   const app = await buildApp();
 
   const shutdown = async (signal: string) => {

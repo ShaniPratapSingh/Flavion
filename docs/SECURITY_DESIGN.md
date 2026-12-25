@@ -163,3 +163,16 @@ We apply **Defense in Depth** across 4 layers:
 - **Rate limiting** (`@fastify/rate-limit`) tighter on `/api/auth/*`, `/api/eval/token`, and chat endpoints.
 - **SQL injection prevention:** Parameterized Prisma queries exclusively; zero unparameterized `$queryRawUnsafe`.
 - **Audit logging:** Every REST/MCP/Genie tool execution writes a `ToolExecutionLog` record with sanitized inputs (no passwords/tokens).
+
+---
+
+## 10. Verified Production Hardening Additions
+
+| Control | Implementation | Verification |
+| --- | --- | --- |
+| **Production `JWT_SECRET` guard** | Zod `superRefine` in `apps/server/src/config/env.ts` blocks `DEV_JWT_FALLBACK` when `NODE_ENV=production`. | Negative test confirmed startup rejection. |
+| **Rate-limit token hashing** | `@fastify/rate-limit` `keyGenerator` keys on `tok:<sha256(token).slice(0,16)>` (fallback `req.ip`) — raw bearer tokens never sit in memory. | Verified in `apps/server/src/app.ts` & server tests. |
+| **One-time token display & immediate revocation** | `POST /api/tokens` returns plaintext once and persists SHA-256 `token_hash`; `DELETE /api/tokens/:id` sets `revokedAt` and invalidates immediately. | Verified live on `/settings` + `POST /mcp` (`401`). |
+| **XSS-safe markdown rendering** | `apps/web/src/components/safe-markdown.tsx` renders React elements only (zero `dangerouslySetInnerHTML`). | Verified via lint & browser QA. |
+| **Safe DB diagnostics** | `apps/server/src/errors/prisma-error.ts` classifies Prisma errors as `503` without ever exposing `DATABASE_URL`, credentials, hostnames, or SQL text. | Verified in `apps/server/tests/auth-diagnostic.test.ts` & live Render `/api/health`. |
+| **Secret hygiene** | `.env` and `apps/server/.env` gitignored; Pino redacts auth/cookie/password/token headers and fields. | Verified via `git grep` secret scan (`0` hits). |

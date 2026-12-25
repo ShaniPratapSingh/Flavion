@@ -72,5 +72,5 @@ All 8 development phases of **Twiggy Genie (FLAVION)** have been inspected end-t
    - OpenAI API key (had no remaining credits; not stored in `.env`)
    - `JWT_SECRET`
 2. **Provision production infrastructure:** Managed PostgreSQL 16+ (with TLS `?sslmode=require`), separate backend (`apps/server/Dockerfile`) and frontend (`apps/web/Dockerfile`) services with HTTPS termination.
-3. **Configure production env vars:** Listed completely in [FINAL_DEPLOYMENT_GUIDE.md](./FINAL_DEPLOYMENT_GUIDE.md).
+3. **Configure production env vars:** Listed completely in [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md).
 4. **Optional manual check before submitting:** Run `npx @modelcontextprotocol/inspector` against your deployed `https://<api>/mcp` URL with a token minted from `POST https://<api>/api/eval/token`.

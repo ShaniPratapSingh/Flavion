@@ -287,7 +287,7 @@ Outputs [docs/EVAL_REPORT.md](./docs/EVAL_REPORT.md) and machine-readable [docs/
 
 ## 19. Evaluation Results (Latest Runs)
 
-Full breakdown in [EVAL_REPORT.md](./docs/EVAL_REPORT.md) and [FINAL_TEST_REPORT.md](./FINAL_TEST_REPORT.md):
+Full breakdown in [EVAL_REPORT.md](./docs/EVAL_REPORT.md) and [RELEASE_AUDIT.md](./RELEASE_AUDIT.md):
 
 | Metric | Live LLM (`gemini-3.5-flash-lite`) | Deterministic MCP Harness (`0f517ee`) |
 | --- | --- | --- |
@@ -301,28 +301,27 @@ Full breakdown in [EVAL_REPORT.md](./docs/EVAL_REPORT.md) and [FINAL_TEST_REPORT
 | Avg / Total latency | **14,439.9 ms / 577,630 ms** | **82.3 ms / 3,318 ms** |
 | Model token usage / USD cost | **726,966 tokens / `unknown`** *(no verified rate in `pricing.ts`)* | **`unknown`** *(no LLM called)* |
 
-Automated test suites: **6/6 server Vitest files (`24/24` tests)**, **1/1 web unit test**, **Playwright E2E passed (`1/1`, 10/10 flows in Google Chrome)**.
+Automated test suites: **7/7 server Vitest files (`29/29` tests, incl. `auth-diagnostic.test.ts`)**, **1/1 web unit test**, **Playwright E2E passed (`1/1`, 10/10 flows in Google Chrome)**.
+
+Live production verification (2026-12-25): **`GET /api/health` → `200`** (`connected: true`, `120` restaurants, `3,000` dishes) on both Render and Vercel, full auth/session lifecycle passing, `POST /api/eval/token` → `200`, and **all 8/8 MCP tools** verified live on `/mcp`.
 
 ---
 
 ## 20. Deployment Instructions
 
-Deploy `apps/server` (`apps/server/Dockerfile`) and `apps/web` (`apps/web/Dockerfile`) as separate services backed by managed PostgreSQL over TLS. See [FINAL_DEPLOYMENT_GUIDE.md](./FINAL_DEPLOYMENT_GUIDE.md) and [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) for complete env vars, migration/seeding commands, CORS alignment, and HTTPS `/mcp` verification.
+Deploy `apps/server` (`apps/server/Dockerfile`) and `apps/web` (`apps/web/Dockerfile`) as separate services backed by managed PostgreSQL over TLS. See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) for live Render/Vercel configuration, env vars, automatic non-destructive migrations/seeding, CORS alignment, and HTTPS `/mcp` smoke tests.
 
 ---
 
 ## Documentation Index
 
 - [RELEASE_AUDIT.md](./RELEASE_AUDIT.md) — **Final Release Audit, M1–M6 & G1–G3 compliance matrix, defects fixed & limitations**
-- [FINAL_TEST_REPORT.md](./FINAL_TEST_REPORT.md) — **Actual executed test, MCP, security, E2E & evaluation results**
-- [FINAL_DEPLOYMENT_GUIDE.md](./FINAL_DEPLOYMENT_GUIDE.md) — **Production deployment checklist, env vars & smoke tests**
 - [ARCHITECTURE.md](./docs/ARCHITECTURE.md) — System design, REST & MCP contracts
-- [SECURITY_DESIGN.md](./docs/SECURITY_DESIGN.md) — Threat model & defense-in-depth guardrails
+- [SECURITY_DESIGN.md](./docs/SECURITY_DESIGN.md) — Threat model, defense-in-depth guardrails & hardening controls
 - [DATASET_AUDIT.md](./docs/DATASET_AUDIT.md) — Audit of all 6 dataset files, 9 closed stores, 8 injections & gaps
 - [DATABASE_SCHEMA.md](./docs/DATABASE_SCHEMA.md) — PostgreSQL/Prisma schema & ID preservation
 - [MCP_INTEGRATION.md](./docs/MCP_INTEGRATION.md) — Streamable HTTP setup & tool reference
 - [EVAL_REPORT.md](./docs/EVAL_REPORT.md) — Latest 40-intent evaluation metrics
 - [WALKTHROUGH.md](./docs/WALKTHROUGH.md) — Live walkthrough Q&A (all 9 questions)
-- [DEPLOYMENT.md](./docs/DEPLOYMENT.md) — Separate frontend/backend production deployment reference
-- [DEVELOPMENT_ROADMAP.md](./docs/DEVELOPMENT_ROADMAP.md) — Complete Phase 0–8 checklist
+- [DEPLOYMENT.md](./docs/DEPLOYMENT.md) — Live Render/Vercel deployment, migrations, env vars & smoke tests
 - [LICENSE](./LICENSE) — MIT License

@@ -85,10 +85,56 @@ describe('Auth & Database Diagnostic Suite', () => {
       '6.5.0',
       'P1001',
     );
-    const classifiedP1001 = classifyDatabaseError(unreachableErr);
+    const classifiedP1001 = classifyDatabaseError(
+      unreachableErr,
+      'postgresql://user:pass@remote.db.internal:5432/flavion',
+    );
     expect(classifiedP1001?.code).toBe('P1001');
     expect(classifiedP1001?.statusCode).toBe(503);
     expect(classifiedP1001?.clientMessage).not.toContain('secret-host');
+
+    // Prisma v6 often omits errorCode on unreachable / malformed URL init errors
+    const noCodeUnreachable = new Prisma.PrismaClientInitializationError(
+      "Can't reach database server at `secret-host.internal:5432`",
+      '6.5.0',
+    );
+    const inferred = classifyDatabaseError(
+      noCodeUnreachable,
+      'postgresql://user:pass@remote.db.internal:5432/flavion',
+    );
+    expect(inferred?.code).toBe('P1001');
+    expect(inferred?.reason).not.toContain('secret-host');
+
+    const quotedUrlErr = new Prisma.PrismaClientInitializationError('Validation Error Count: 1', '6.5.0');
+    const quotedResult = classifyDatabaseError(
+      quotedUrlErr,
+      '"postgresql://user:pass@remote.db.internal:5432/flavion"',
+    );
+    expect(quotedResult?.code).toBe('INVALID_DATABASE_URL');
+    expect(quotedResult?.reason).toContain('quotes');
+    expect(quotedResult?.reason).not.toContain('pass');
+
+    const prefixResult = classifyDatabaseError(
+      quotedUrlErr,
+      'DATABASE_URL=postgresql://user:pass@remote.db.internal:5432/flavion',
+    );
+    expect(prefixResult?.code).toBe('INVALID_DATABASE_URL');
+    expect(prefixResult?.reason).toContain('DATABASE_URL=');
+    expect(prefixResult?.reason).not.toContain('pass');
+
+    const prevNodeEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    try {
+      const localhostResult = classifyDatabaseError(
+        noCodeUnreachable,
+        'postgresql://user:pass@localhost:5432/twiggy_genie?schema=public',
+      );
+      expect(localhostResult?.code).toBe('LOCALHOST_DATABASE_URL');
+      expect(localhostResult?.reason).toContain('localhost');
+      expect(localhostResult?.reason).not.toContain('pass');
+    } finally {
+      process.env.NODE_ENV = prevNodeEnv;
+    }
   });
 
   it('returns 401 UNAUTHORIZED (never 500 or 404) for login with invalid credentials', async () => {

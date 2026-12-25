@@ -89,6 +89,8 @@ export const healthResponseSchema = z.object({
     dishes: z.number().int().nonnegative(),
     openRestaurants: z.number().int().nonnegative(),
     closedRestaurants: z.number().int().nonnegative(),
+    errorCode: z.string().optional(),
+    reason: z.string().optional(),
   }),
 });
 

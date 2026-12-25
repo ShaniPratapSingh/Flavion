@@ -14,6 +14,7 @@ import {
 import { getEnv } from './config/env.js';
 import { prisma } from './db/client.js';
 import { AppError } from './errors/app-error.js';
+import { classifyDatabaseError } from './errors/prisma-error.js';
 import { authRoutes } from './routes/auth.routes.js';
 import { cartRoutes } from './routes/cart.routes.js';
 import { catalogRoutes } from './routes/catalog.routes.js';
@@ -110,6 +111,27 @@ export async function buildApp(): Promise<FastifyInstance> {
       return reply.status(400).send(envelope);
     }
 
+    const dbErr = classifyDatabaseError(err);
+    if (dbErr) {
+      request.log.error(
+        {
+          prismaCode: dbErr.code,
+          prismaReason: dbErr.reason,
+          errName: err instanceof Error ? err.name : typeof err,
+          requestId: request.id,
+        },
+        'Database unavailability or schema error',
+      );
+      const envelope: ApiErrorEnvelope = {
+        error: {
+          code: ERROR_CODES.SERVICE_UNAVAILABLE,
+          message: dbErr.clientMessage,
+          requestId: request.id,
+        },
+      };
+      return reply.status(dbErr.statusCode).send(envelope);
+    }
+
     request.log.error({ err }, 'Unhandled request error');
     const message = err instanceof Error ? err.message : 'Unexpected server error';
     const statusCode =
@@ -155,7 +177,14 @@ export async function buildApp(): Promise<FastifyInstance> {
 
       return reply.status(200).send(payload);
     } catch (err) {
-      app.log.error({ err }, 'Health check database failure');
+      const dbErr = classifyDatabaseError(err);
+      app.log.error(
+        {
+          err,
+          ...(dbErr ? { prismaCode: dbErr.code, prismaReason: dbErr.reason } : {}),
+        },
+        'Health check database failure',
+      );
       const payload: HealthResponse = healthResponseSchema.parse({
         status: 'degraded',
         service: 'twiggy-genie-server',
@@ -167,6 +196,7 @@ export async function buildApp(): Promise<FastifyInstance> {
           dishes: 0,
           openRestaurants: 0,
           closedRestaurants: 0,
+          ...(dbErr ? { errorCode: dbErr.code, reason: dbErr.reason } : {}),
         },
       });
       return reply.status(503).send(payload);

@@ -50,9 +50,14 @@ export async function buildApp(): Promise<FastifyInstance> {
     contentSecurityPolicy: false,
   });
 
+  const allowedOrigins = env.FRONTEND_ORIGIN.split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
   await app.register(cors, {
-    origin: env.FRONTEND_ORIGIN.split(',').map((o) => o.trim()),
+    origin: allowedOrigins,
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: [
       'Content-Type',
       'Authorization',
@@ -125,7 +130,7 @@ export async function buildApp(): Promise<FastifyInstance> {
     return reply.status(statusCode).send(envelope);
   });
 
-  app.get('/api/health', async (_request, reply) => {
+  const healthHandler = async (_request: unknown, reply: { status: (code: number) => { send: (body: HealthResponse) => unknown } }) => {
     try {
       const [restaurants, dishes, openRestaurants, closedRestaurants] = await Promise.all([
         prisma.restaurant.count(),
@@ -166,7 +171,10 @@ export async function buildApp(): Promise<FastifyInstance> {
       });
       return reply.status(503).send(payload);
     }
-  });
+  };
+
+  app.get('/api/health', healthHandler);
+  app.get('/health', healthHandler);
 
   await app.register(authRoutes);
   await app.register(profileRoutes);

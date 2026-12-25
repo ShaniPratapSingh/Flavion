@@ -25,8 +25,11 @@ async function loadLandingData(): Promise<{
   featured: RestaurantDto[];
   dishes: DishDto[];
 }> {
-  const apiUrl =
-    process.env.BACKEND_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://127.0.0.1:4000';
+  const apiUrl = (
+    process.env.BACKEND_URL ??
+    process.env.NEXT_PUBLIC_API_URL ??
+    'http://127.0.0.1:4000'
+  ).replace(/\/+$/, '');
   try {
     const [restRes, dishRes] = await Promise.all([
       fetch(`${apiUrl}/api/restaurants?openOnly=true&minRating=4.5&limit=6`, {

@@ -39,8 +39,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     let code = 'INTERNAL_ERROR';
     let message = `Request failed (${res.status})`;
     let details: Record<string, unknown> | undefined;
+    const rawBody = await res.text();
     try {
-      const json = (await res.json()) as {
+      const json = JSON.parse(rawBody) as {
         error?: { code?: string; message?: string; details?: Record<string, unknown> };
       };
       if (json.error) {
@@ -49,7 +50,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
         details = json.error.details;
       }
     } catch {
-      // keep fallback error message
+      if (rawBody.includes('DNS_HOSTNAME_RESOLVED_PRIVATE')) {
+        code = 'BAD_GATEWAY';
+        message =
+          'Backend API proxy is misconfigured (set BACKEND_URL in Vercel Production and redeploy).';
+      }
     }
     throw new ApiClientError(code, res.status, message, details);
   }
